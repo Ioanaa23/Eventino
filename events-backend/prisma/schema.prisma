@@ -1,0 +1,164 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum Role {
+  USER
+  ADMIN
+}
+
+// User Model
+model User {
+  id                Int                 @id @default(autoincrement())
+  email             String              @unique
+  password          String
+  roles             Role[]              @default([USER])
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  // Relations
+  ticketReservations TicketReservation[]
+  paidReservations   PaidReservation[]
+  wishlistItems      Wishlist[]
+  
+  @@map("users")
+}
+
+// Event Model
+model Event {
+  id            Int            @id @default(autoincrement())
+  title         String
+  artist        String
+  category      String
+  date          DateTime
+  location      String
+  startTime     String
+  organizer     String
+  guests        String?
+  description   String         @db.Text
+  imageUrl      String?
+  hasSeatMap    Boolean        @default(false)
+  loyaltyPoints Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  // Relations
+  ticketTypes        TicketType[]
+  seats              Seat[]
+  ticketReservations TicketReservation[]
+  paidReservations   PaidReservation[]
+  wishlistItems      Wishlist[]
+  
+  @@map("events")
+}
+
+// TicketType Model
+model TicketType {
+  id                 Int                 @id @default(autoincrement())
+  eventId            Int
+  name               String
+  price              Float
+  availableQuantity  Int
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  
+  // Relations
+  event              Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketReservations TicketReservation[]
+  paidReservations   PaidReservation[]
+  
+  @@map("ticket_types")
+}
+
+// Seat Model - Compatibil cu H2 Database
+// În H2: LABEL (ex: "A15"), X (coordonată), Y (coordonată)
+model Seat {
+  id                 Int                  @id @default(autoincrement())
+  eventId            Int
+  label              String               // "A15", "B23", etc. (compatibil H2)
+  x                  Int                  // Coordonata X pe hartă (compatibil H2)
+  y                  Int                  // Coordonata Y pe hartă (compatibil H2)
+  isReserved         Boolean              @default(false)
+  price              Float?               // Opțional - preț specific pentru loc
+  section            String?              // Opțional - sectiune (VIP, Standard, etc.)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  
+  // Relations
+  event              Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketReservations TicketReservation[]
+  paidReservations   PaidReservation[]
+  
+  @@unique([eventId, label])
+  @@map("seats")
+}
+
+// TicketReservation Model
+model TicketReservation {
+  id                    Int        @id @default(autoincrement())
+  userId                Int
+  eventId               Int
+  seatId                Int?
+  ticketTypeId          Int
+  loyaltyPointsGranted  Int        @default(0)
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+  
+  // Relations
+  user                  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event                 Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  seat                  Seat?      @relation(fields: [seatId], references: [id], onDelete: SetNull)
+  ticketType            TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+  
+  @@map("ticket_reservations")
+}
+
+// PaidReservation Model - Extins față de H2 pentru Stripe
+// În H2: doar ID, USER_ID, EVENT_ID
+// Nou: câmpuri suplimentare pentru tracking plăți Stripe
+model PaidReservation {
+  id                    Int         @id @default(autoincrement())
+  userId                Int         // Compatibil H2
+  eventId               Int         // Compatibil H2
+  seatId                Int?        // Nou - link la loc specific
+  ticketTypeId          Int?        // Nou - tip bilet
+  stripeSessionId       String?     @unique // Nou - ID sesiune Stripe
+  amount                Float?      // Nou - suma plătită
+  loyaltyPointsGranted  Int         @default(0) // Nou - puncte acordate
+  isPaid                Boolean     @default(true) // Nou - status plată
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  
+  // Relations
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event                 Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  seat                  Seat?       @relation(fields: [seatId], references: [id], onDelete: SetNull)
+  ticketType            TicketType? @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+  
+  @@map("paid_reservations")
+}
+
+// Wishlist Model
+model Wishlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  eventId   Int
+  createdAt DateTime @default(now())
+  
+  // Relations
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, eventId])
+  @@map("wishlist")
+}
+

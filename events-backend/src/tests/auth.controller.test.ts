@@ -1,14 +1,10 @@
 import request from 'supertest';
 import app from '../app';
 import prisma from '../config/database';
-
-// This will be an integration test that tests the full flow
 describe('Auth Controller Integration Tests', () => {
   const testEmail = `test-${Date.now()}@example.com`;
   const testPassword = 'Test123!';
   let authToken: string;
-
-  // Clean up test user after all tests
   afterAll(async () => {
     try {
       await prisma.user.deleteMany({
@@ -37,11 +33,9 @@ describe('Auth Controller Integration Tests', () => {
       expect(response.body.data).toBeDefined();
       expect(response.body.data.user).toBeDefined();
       expect(response.body.data.user.email).toBe(testEmail);
-      expect(response.body.data.user.password).toBeUndefined(); // Password should not be returned
+      expect(response.body.data.user.password).toBeUndefined(); 
       expect(response.body.data.token).toBeDefined();
       expect(typeof response.body.data.token).toBe('string');
-
-      // Save token for later tests
       authToken = response.body.data.token;
     });
 
@@ -120,10 +114,8 @@ describe('Auth Controller Integration Tests', () => {
       expect(response.body.data).toBeDefined();
       expect(response.body.data.user).toBeDefined();
       expect(response.body.data.user.email).toBe(testEmail);
-      expect(response.body.data.user.password).toBeUndefined(); // Password should not be returned
+      expect(response.body.data.user.password).toBeUndefined(); 
       expect(response.body.data.token).toBeDefined();
-
-      // Update token
       authToken = response.body.data.token;
     });
 
@@ -260,4 +252,3 @@ describe('Auth Controller Integration Tests', () => {
     });
   });
 });
-

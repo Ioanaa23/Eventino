@@ -13,17 +13,6 @@ import {
   EventDeleteResponse,
 } from '../types';
 import logger from '../config/logger';
-
-/**
- * EventController
- * Handles HTTP requests for event management
- */
-
-/**
- * Get all events with optional filtering and pagination
- * GET /api/events
- * Public endpoint
- */
 export const getAllEvents = asyncHandler(
   async (req: Request, res: Response<EventsListResponse>) => {
     logger.info('GET /api/events - Fetching all events');
@@ -54,12 +43,6 @@ export const getAllEvents = asyncHandler(
     });
   }
 );
-
-/**
- * Get single event by ID
- * GET /api/events/:id
- * Public endpoint
- */
 export const getEventById = asyncHandler(
   async (req: Request, res: Response<ApiResponse<PublicEvent>>) => {
     const eventId = parseInt(req.params.id);
@@ -90,12 +73,6 @@ export const getEventById = asyncHandler(
     });
   }
 );
-
-/**
- * Create new event
- * POST /api/events
- * Admin only endpoint
- */
 export const createEvent = asyncHandler(
   async (req: Request, res: Response<ApiResponse<PublicEvent>>) => {
     logger.info('POST /api/events - Creating new event');
@@ -111,12 +88,6 @@ export const createEvent = asyncHandler(
     });
   }
 );
-
-/**
- * Update event by ID
- * PUT /api/events/:id
- * Admin only endpoint
- */
 export const updateEvent = asyncHandler(
   async (req: Request, res: Response<ApiResponse<PublicEvent>>) => {
     const eventId = parseInt(req.params.id);
@@ -150,12 +121,6 @@ export const updateEvent = asyncHandler(
     });
   }
 );
-
-/**
- * Delete event by ID
- * DELETE /api/events/:id
- * Admin only endpoint
- */
 export const deleteEvent = asyncHandler(
   async (req: Request, res: Response<ApiResponse<null>>) => {
     const eventId = parseInt(req.params.id);
@@ -187,15 +152,6 @@ export const deleteEvent = asyncHandler(
     });
   }
 );
-
-/**
- * Filter events with advanced criteria
- * GET /api/events/filter
- * Public endpoint
- * 
- * This is a dedicated filtering endpoint that provides the same
- * functionality as getAllEvents but with a more explicit route
- */
 export const filterEvents = asyncHandler(
   async (req: Request, res: Response<EventsListResponse>) => {
     logger.info('GET /api/events/filter - Filtering events');
@@ -226,12 +182,6 @@ export const filterEvents = asyncHandler(
     });
   }
 );
-
-/**
- * Get upcoming events
- * GET /api/events/upcoming
- * Public endpoint
- */
 export const getUpcomingEvents = asyncHandler(
   async (req: Request, res: Response<ApiResponse<PublicEvent[]>>) => {
     logger.info('GET /api/events/upcoming - Fetching upcoming events');
@@ -245,12 +195,6 @@ export const getUpcomingEvents = asyncHandler(
     });
   }
 );
-
-/**
- * Get events by category
- * GET /api/events/category/:category
- * Public endpoint
- */
 export const getEventsByCategory = asyncHandler(
   async (req: Request, res: Response<ApiResponse<PublicEvent[]>>) => {
     const category = req.params.category;
@@ -268,12 +212,6 @@ export const getEventsByCategory = asyncHandler(
     });
   }
 );
-
-/**
- * Search events by title or artist
- * GET /api/events/search
- * Public endpoint
- */
 export const searchEvents = asyncHandler(
   async (req: Request, res: Response<ApiResponse<PublicEvent[]>>) => {
     const query = req.query.q as string;
@@ -297,10 +235,3 @@ export const searchEvents = asyncHandler(
     });
   }
 );
-
-
-
-
-
-
-

@@ -13,23 +13,15 @@ export class AdminUsersComponent implements OnInit {
   loading = true;
   error: string | null = null;
   isAdmin = false;
-
-  // Pagination
   currentPage = 1;
   pageSize = 20;
   totalPages = 0;
   totalCount = 0;
-
-  // Edit role modal
   editingUser: AdminUser | null = null;
   selectedRoles: string[] = [];
   showRoleModal = false;
-
-  // Delete confirmation
   deletingUser: AdminUser | null = null;
   showDeleteModal = false;
-
-  // Create user modal
   showCreateModal = false;
   newUserEmail = '';
   newUserPassword = '';
@@ -42,7 +34,7 @@ export class AdminUsersComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Verifică dacă utilizatorul este admin
+    
     this.isAdmin = this.authService.isAdmin();
 
     if (!this.isAdmin) {
@@ -77,8 +69,6 @@ export class AdminUsersComponent implements OnInit {
       }
     });
   }
-
-  // Pagination methods
   goToPage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
@@ -93,8 +83,6 @@ export class AdminUsersComponent implements OnInit {
   previousPage(): void {
     this.goToPage(this.currentPage - 1);
   }
-
-  // Role management
   openRoleModal(user: AdminUser): void {
     this.editingUser = user;
     this.selectedRoles = [...user.roles];
@@ -123,7 +111,7 @@ export class AdminUsersComponent implements OnInit {
     this.adminService.updateUserRole(this.editingUser.id, this.selectedRoles).subscribe({
       next: (response) => {
         if (response.success) {
-          // Update local data
+          
           const userIndex = this.users.findIndex(u => u.id === this.editingUser!.id);
           if (userIndex !== -1) {
             this.users[userIndex].roles = this.selectedRoles;
@@ -139,8 +127,6 @@ export class AdminUsersComponent implements OnInit {
       }
     });
   }
-
-  // Delete user
   openDeleteModal(user: AdminUser): void {
     this.deletingUser = user;
     this.showDeleteModal = true;
@@ -159,12 +145,10 @@ export class AdminUsersComponent implements OnInit {
     this.adminService.deleteUser(this.deletingUser.id).subscribe({
       next: (response) => {
         if (response.success) {
-          // Remove from local list
+          
           this.users = this.users.filter(u => u.id !== this.deletingUser!.id);
           this.totalCount--;
           this.closeDeleteModal();
-
-          // Reload if current page is empty and not the first page
           if (this.users.length === 0 && this.currentPage > 1) {
             this.currentPage--;
             this.loadUsers();
@@ -179,8 +163,6 @@ export class AdminUsersComponent implements OnInit {
       }
     });
   }
-
-  // Helper methods
   getRoleBadgeClass(role: string): string {
     return role === 'ADMIN' ? 'badge-admin' : 'badge-user';
   }
@@ -188,8 +170,6 @@ export class AdminUsersComponent implements OnInit {
   getRolesDisplay(roles: string[]): string {
     return roles.join(', ');
   }
-
-  // Create user methods
   openCreateModal(): void {
     this.newUserEmail = '';
     this.newUserPassword = '';
@@ -217,15 +197,11 @@ export class AdminUsersComponent implements OnInit {
       alert('Te rog completează toate câmpurile!');
       return;
     }
-
-    // Validare email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(this.newUserEmail)) {
       alert('Email invalid!');
       return;
     }
-
-    // Validare password
     if (this.newUserPassword.length < 6) {
       alert('Parola trebuie să aibă minim 6 caractere!');
       return;
@@ -236,7 +212,7 @@ export class AdminUsersComponent implements OnInit {
         if (response.success) {
           alert('Utilizator creat cu succes!');
           this.closeCreateModal();
-          this.loadUsers(); // Reload the list
+          this.loadUsers(); 
         } else {
           alert('Eroare: ' + (response.message || 'Nu s-a putut crea utilizatorul'));
         }
@@ -252,7 +228,3 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 }
-
-
-
-

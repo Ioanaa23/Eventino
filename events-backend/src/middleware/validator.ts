@@ -1,7 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import Joi from 'joi';
-
-// Validation middleware factory
 export const validate = (schema: Joi.ObjectSchema) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const { error, value } = schema.validate(req.body, {
@@ -21,14 +19,10 @@ export const validate = (schema: Joi.ObjectSchema) => {
         errors,
       });
     }
-
-    // Replace request body with validated value
     req.body = value;
     return next();
   };
 };
-
-// Query validation middleware
 export const validateQuery = (schema: Joi.ObjectSchema) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const { error, value } = schema.validate(req.query, {
@@ -53,8 +47,6 @@ export const validateQuery = (schema: Joi.ObjectSchema) => {
     return next();
   };
 };
-
-// Params validation middleware
 export const validateParams = (schema: Joi.ObjectSchema) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const { error, value } = schema.validate(req.params, {
@@ -79,5 +71,3 @@ export const validateParams = (schema: Joi.ObjectSchema) => {
     return next();
   };
 };
-
-

@@ -13,17 +13,6 @@ import {
   AvailableSeatsResponse,
 } from '../types';
 import logger from '../config/logger';
-
-/**
- * SeatController
- * Handles HTTP requests for seat management
- */
-
-/**
- * Create a new seat for an event
- * POST /api/events/:eventId/seats
- * Admin only
- */
 export const createSeat = asyncHandler(
   async (req: Request, res: Response<SeatMutationResponse>) => {
     const eventId = Number(req.params.eventId);
@@ -41,12 +30,6 @@ export const createSeat = asyncHandler(
     });
   }
 );
-
-/**
- * Create multiple seats at once (bulk create)
- * POST /api/events/:eventId/seats/bulk
- * Admin only
- */
 export const createSeats = asyncHandler(
   async (req: Request, res: Response<BulkSeatsMutationResponse>) => {
     const eventId = Number(req.params.eventId);
@@ -65,12 +48,6 @@ export const createSeats = asyncHandler(
     });
   }
 );
-
-/**
- * Get all seats for a specific event
- * GET /api/events/:eventId/seats
- * Public endpoint
- */
 export const getSeatsByEventId = asyncHandler(
   async (req: Request, res: Response<SeatsListResponse>) => {
     const eventId = Number(req.params.eventId);
@@ -87,12 +64,6 @@ export const getSeatsByEventId = asyncHandler(
     });
   }
 );
-
-/**
- * Get available seats for a specific event
- * GET /api/events/:eventId/seats/available
- * Public endpoint
- */
 export const getAvailableSeats = asyncHandler(
   async (req: Request, res: Response<AvailableSeatsResponse>) => {
     const eventId = Number(req.params.eventId);
@@ -112,12 +83,6 @@ export const getAvailableSeats = asyncHandler(
     });
   }
 );
-
-/**
- * Get a specific seat by ID
- * GET /api/events/:eventId/seats/:id
- * Public endpoint
- */
 export const getSeatById = asyncHandler(
   async (req: Request, res: Response<SeatResponse>) => {
     const eventId = Number(req.params.eventId);
@@ -134,8 +99,6 @@ export const getSeatById = asyncHandler(
       });
       return;
     }
-
-    // Verify seat belongs to the specified event
     if (seat.eventId !== eventId) {
       res.status(404).json({
         success: false,
@@ -152,12 +115,6 @@ export const getSeatById = asyncHandler(
     });
   }
 );
-
-/**
- * Update a seat
- * PUT /api/events/:eventId/seats/:id
- * Admin only
- */
 export const updateSeat = asyncHandler(
   async (req: Request, res: Response<SeatMutationResponse>) => {
     const eventId = Number(req.params.eventId);
@@ -165,8 +122,6 @@ export const updateSeat = asyncHandler(
     const data: UpdateSeatRequest = req.body;
 
     logger.info(`PUT /api/events/${eventId}/seats/${id} - Updating seat`);
-
-    // Verify seat exists and belongs to the event
     const existing = await seatService.getSeatById(id);
     if (!existing || existing.eventId !== eventId) {
       res.status(404).json({
@@ -187,20 +142,12 @@ export const updateSeat = asyncHandler(
     });
   }
 );
-
-/**
- * Delete a seat
- * DELETE /api/events/:eventId/seats/:id
- * Admin only
- */
 export const deleteSeat = asyncHandler(
   async (req: Request, res: Response<SeatDeleteResponse>) => {
     const eventId = Number(req.params.eventId);
     const id = Number(req.params.id);
 
     logger.info(`DELETE /api/events/${eventId}/seats/${id} - Deleting seat`);
-
-    // Verify seat exists and belongs to the event
     const existing = await seatService.getSeatById(id);
     if (!existing || existing.eventId !== eventId) {
       res.status(404).json({
@@ -218,12 +165,6 @@ export const deleteSeat = asyncHandler(
     });
   }
 );
-
-/**
- * Delete all seats for an event
- * DELETE /api/events/:eventId/seats
- * Admin only
- */
 export const deleteAllSeats = asyncHandler(
   async (req: Request, res: Response<SeatDeleteResponse>) => {
     const eventId = Number(req.params.eventId);
@@ -238,7 +179,3 @@ export const deleteAllSeats = asyncHandler(
     });
   }
 );
-
-
-
-

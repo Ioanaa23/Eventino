@@ -1,4 +1,4 @@
-/* Layout */
+
 .layout {
   display: flex;
   min-height: 100vh;
@@ -24,7 +24,7 @@
   font-weight: bold;
 }
 
-/* Loading and Error States */
+
 .loading-container,
 .error-container {
   text-align: center;
@@ -69,13 +69,13 @@
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
 
-/* Dashboard Content */
+
 .dashboard-content {
   max-width: 1400px;
   margin: 0 auto;
 }
 
-/* Stats Grid */
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -125,7 +125,7 @@
   margin: 0.25rem 0;
 }
 
-/* Specific Card Colors */
+
 .users-card {
   border-left: 5px solid #4f46e5;
 }
@@ -142,7 +142,7 @@
   border-left: 5px solid #ef4444;
 }
 
-/* Section Container */
+
 .section-container {
   background: white;
   border-radius: 15px;
@@ -159,7 +159,7 @@
   border-bottom: 2px solid #e5e7eb;
 }
 
-/* Popular Events */
+
 .popular-events-list {
   display: flex;
   flex-direction: column;
@@ -216,7 +216,7 @@
   color: #065f46;
 }
 
-/* Category Grid */
+
 .category-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -248,7 +248,7 @@
   font-weight: bold;
 }
 
-/* Daily Revenue */
+
 .daily-revenue-list {
   display: flex;
   flex-direction: column;
@@ -281,7 +281,7 @@
   transition: width 0.5s ease;
 }
 
-/* Quick Actions */
+
 .quick-actions {
   display: flex;
   gap: 1rem;
@@ -307,7 +307,7 @@
   box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
 }
 
-/* No Data */
+
 .no-data {
   text-align: center;
   color: #999;
@@ -315,7 +315,7 @@
   padding: 2rem;
 }
 
-/* Responsive */
+
 @media (max-width: 768px) {
   .dashboard-container {
     padding: 1rem;

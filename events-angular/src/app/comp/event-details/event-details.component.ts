@@ -33,10 +33,10 @@ export class EventDetailsComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.eventService.getEventById(+id).subscribe((event) => {
-        // Map backend data to frontend format
+        
         this.event = {
           ...event,
-          // Map availableQuantity to quantity for compatibility
+          
           ticketTypes: event.ticketTypes?.map((tt: any) => ({
             ...tt,
             quantity: tt.availableQuantity
@@ -44,8 +44,6 @@ export class EventDetailsComponent implements OnInit {
         };
         
         this.safeVideoUrl = this.sanitizeYouTube(event?.imageUrl || '');
-
-        // Check if event has expired
         const eventDate = new Date(this.event.date);
         const now = new Date();
         eventDate.setHours(0, 0, 0, 0);
@@ -114,9 +112,6 @@ export class EventDetailsComponent implements OnInit {
       error: err => alert('Fail: ' + (err.error?.message || 'server error'))
     });
   }
-
-
-
   sanitizeYouTube(url: string): SafeResourceUrl {
     if (!url) return '';
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);

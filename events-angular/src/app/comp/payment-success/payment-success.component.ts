@@ -53,7 +53,7 @@ export class PaymentSuccessComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Get session_id from URL
+    
     const sessionId = this.route.snapshot.queryParamMap.get('session_id');
     
     if (!sessionId) {
@@ -63,13 +63,9 @@ export class PaymentSuccessComponent implements OnInit {
       setTimeout(() => this.goToReservations(), 3000);
       return;
     }
-
-    // Verify payment with backend
     console.log('=== PAYMENT VERIFICATION ===');
     console.log('Session ID:', sessionId);
     console.log('Calling:', `http://localhost:3000/api/stripe/session/${sessionId}`);
-    
-    // Get JWT token from localStorage
     const token = localStorage.getItem('jwt');
     console.log('JWT token present:', !!token);
     
@@ -81,8 +77,6 @@ export class PaymentSuccessComponent implements OnInit {
       setTimeout(() => this.router.navigate(['/login']), 2000);
       return;
     }
-    
-    // Add Authorization header
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
@@ -96,8 +90,6 @@ export class PaymentSuccessComponent implements OnInit {
           console.log('✅ Payment verified successfully!');
           this.loading = false;
           this.success = true;
-          
-          // Redirect to paid reservations after 2 seconds
           setTimeout(() => {
             this.router.navigate(['/paid-reservations']);
           }, 2000);
@@ -129,4 +121,3 @@ export class PaymentSuccessComponent implements OnInit {
     this.router.navigate(['/my-reservations']);
   }
 }
-

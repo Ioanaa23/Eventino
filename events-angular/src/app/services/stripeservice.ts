@@ -26,7 +26,7 @@ export class StripeService {
     successUrl?: string;
     cancelUrl?: string;
   }): Observable<{ url: string }> {
-    // Remove undefined properties to pass Joi validation
+    
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(([_, v]) => v !== undefined)
     );

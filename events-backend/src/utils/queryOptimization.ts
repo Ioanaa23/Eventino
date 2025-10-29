@@ -1,8 +1,4 @@
 import { Prisma } from '@prisma/client';
-
-/**
- * Pagination helper
- */
 export interface PaginationParams {
   page?: number;
   limit?: number;
@@ -15,7 +11,7 @@ export interface PaginationResult {
 
 export const getPagination = (params: PaginationParams): PaginationResult => {
   const page = Math.max(1, params.page || 1);
-  // If limit is provided and is 0 or negative, set to 1; if not provided, default to 10
+  
   const limit = params.limit !== undefined 
     ? Math.min(100, Math.max(1, params.limit))
     : 10;
@@ -25,10 +21,6 @@ export const getPagination = (params: PaginationParams): PaginationResult => {
     take: limit,
   };
 };
-
-/**
- * Calculate pagination metadata
- */
 export interface PaginationMeta {
   currentPage: number;
   totalPages: number;
@@ -54,12 +46,8 @@ export const getPaginationMeta = (
     hasPreviousPage: page > 1,
   };
 };
-
-/**
- * Optimized select fields for common queries
- */
 export const selectFields = {
-  // User fields (without password)
+  
   publicUser: {
     id: true,
     email: true,
@@ -67,8 +55,6 @@ export const selectFields = {
     createdAt: true,
     updatedAt: true,
   } as Prisma.UserSelect,
-
-  // Event fields (summary)
   eventSummary: {
     id: true,
     title: true,
@@ -79,8 +65,6 @@ export const selectFields = {
     imageUrl: true,
     loyaltyPoints: true,
   } as Prisma.EventSelect,
-
-  // Event fields (detailed)
   eventDetailed: {
     id: true,
     title: true,
@@ -98,8 +82,6 @@ export const selectFields = {
     createdAt: true,
     updatedAt: true,
   } as Prisma.EventSelect,
-
-  // Ticket type fields
   ticketType: {
     id: true,
     eventId: true,
@@ -108,8 +90,6 @@ export const selectFields = {
     quantity: true,
     availableQuantity: true,
   } as Prisma.TicketTypeSelect,
-
-  // Seat fields
   seat: {
     id: true,
     eventId: true,
@@ -120,8 +100,6 @@ export const selectFields = {
     y: true,
     price: true,
   } as Prisma.SeatSelect,
-
-  // Reservation fields
   reservation: {
     id: true,
     userId: true,
@@ -131,8 +109,6 @@ export const selectFields = {
     loyaltyPointsGranted: true,
     createdAt: true,
   } as Prisma.TicketReservationSelect,
-
-  // Paid reservation fields
   paidReservation: {
     id: true,
     userId: true,
@@ -146,26 +122,18 @@ export const selectFields = {
     createdAt: true,
   } as Prisma.PaidReservationSelect,
 };
-
-/**
- * Common include patterns for relations
- */
 export const includePatterns = {
-  // Event with ticket types
+  
   eventWithTicketTypes: {
     ticketTypes: {
       select: selectFields.ticketType,
     },
   } as Prisma.EventInclude,
-
-  // Event with seats
   eventWithSeats: {
     seats: {
       select: selectFields.seat,
     },
   } as Prisma.EventInclude,
-
-  // Event with both ticket types and seats
   eventWithAll: {
     ticketTypes: {
       select: selectFields.ticketType,
@@ -174,8 +142,6 @@ export const includePatterns = {
       select: selectFields.seat,
     },
   } as Prisma.EventInclude,
-
-  // Reservation with relations
   reservationWithRelations: {
     event: {
       select: selectFields.eventSummary,
@@ -187,8 +153,6 @@ export const includePatterns = {
       select: selectFields.ticketType,
     },
   } as Prisma.TicketReservationInclude,
-
-  // Paid reservation with relations
   paidReservationWithRelations: {
     event: {
       select: selectFields.eventSummary,
@@ -201,10 +165,6 @@ export const includePatterns = {
     },
   } as Prisma.PaidReservationInclude,
 };
-
-/**
- * Batch operation helper
- */
 export const batchProcess = async <T, R>(
   items: T[],
   batchSize: number,
@@ -220,10 +180,6 @@ export const batchProcess = async <T, R>(
   
   return results;
 };
-
-/**
- * Sort order helper
- */
 export type SortOrder = 'asc' | 'desc';
 
 export interface SortParams {
@@ -234,10 +190,6 @@ export interface SortParams {
 export const getSortOrder = (sortBy?: string, sortOrder?: string): Prisma.SortOrder => {
   return sortOrder?.toLowerCase() === 'desc' ? 'desc' : 'asc';
 };
-
-/**
- * Date range filter helper
- */
 export interface DateRangeParams {
   startDate?: string | Date;
   endDate?: string | Date;
@@ -256,10 +208,6 @@ export const getDateRangeFilter = (params: DateRangeParams) => {
 
   return Object.keys(filter).length > 0 ? filter : undefined;
 };
-
-/**
- * Search filter helper (case-insensitive)
- */
 export const getSearchFilter = (
   searchTerm: string | undefined,
   fields: string[]
@@ -271,30 +219,14 @@ export const getSearchFilter = (
     mode: 'insensitive' as Prisma.QueryMode,
   }));
 };
-
-/**
- * Performance optimization tips
- */
 export const optimizationTips = {
-  // Use select to fetch only needed fields
+  
   useSelect: 'Always use select to fetch only required fields instead of fetching entire objects',
-  
-  // Use pagination for large datasets
   usePagination: 'Implement pagination (skip/take) for queries returning many records',
-  
-  // Use indexes
   useIndexes: 'Add database indexes on frequently queried fields (e.g., eventId, userId)',
-  
-  // Batch operations
   batchOperations: 'Use batch operations (createMany, updateMany) instead of loops',
-  
-  // Avoid N+1 queries
   avoidN1: 'Use include/select to fetch relations in a single query instead of multiple queries',
-  
-  // Use transactions
   useTransactions: 'Wrap related operations in transactions for consistency and better performance',
-  
-  // Connection pooling
   connectionPooling: 'Configure connection pooling in Prisma for optimal database connections',
 };
 
@@ -309,4 +241,3 @@ export default {
   getSearchFilter,
   optimizationTips,
 };
-

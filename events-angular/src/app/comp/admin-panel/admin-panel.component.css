@@ -1,4 +1,4 @@
-/* Layout */
+
 .layout {
   display: flex;
   min-height: 100vh;
@@ -11,7 +11,7 @@
   overflow-y: auto;
 }
 
-/* Page Title */
+
 .page-title {
   color: white;
   font-size: 2.5rem;
@@ -20,7 +20,7 @@
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Section Card */
+
 .section-card {
   background: white;
   border-radius: 15px;
@@ -37,7 +37,7 @@
   border-bottom: 2px solid #e5e7eb;
 }
 
-/* Form Styles */
+
 .event-form {
   width: 100%;
 }
@@ -124,7 +124,7 @@
   color: #555;
 }
 
-/* Buttons */
+
 .btn-primary {
   width: 100%;
   padding: 1rem 2rem;
@@ -148,7 +148,7 @@
   cursor: not-allowed;
 }
 
-/* Events Table */
+
 .events-table {
   width: 100%;
 }
@@ -242,7 +242,7 @@
   transform: scale(1.05);
 }
 
-/* No Events */
+
 .no-events {
   text-align: center;
   padding: 3rem;
@@ -250,7 +250,7 @@
   font-style: italic;
 }
 
-/* Responsive */
+
 @media (max-width: 1024px) {
   .form-grid {
     grid-template-columns: 1fr;

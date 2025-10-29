@@ -1,7 +1,5 @@
 import { Response } from 'express';
 import { ApiResponse, PaginatedResponse } from '../types';
-
-// Success response helper
 export const successResponse = <T>(
   res: Response,
   data: T,
@@ -14,8 +12,6 @@ export const successResponse = <T>(
     data,
   } as ApiResponse<T>);
 };
-
-// Error response helper
 export const errorResponse = (
   res: Response,
   message = 'Error occurred',
@@ -26,8 +22,6 @@ export const errorResponse = (
     message,
   } as ApiResponse);
 };
-
-// Paginated response helper
 export const paginatedResponse = <T>(
   res: Response,
   data: T[],
@@ -47,8 +41,3 @@ export const paginatedResponse = <T>(
     },
   } as PaginatedResponse<T>);
 };
-
-
-
-
-

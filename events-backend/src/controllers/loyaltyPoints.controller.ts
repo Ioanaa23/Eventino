@@ -1,11 +1,6 @@
 import { Request, Response } from 'express';
 import { loyaltyPointsService } from '../services/loyaltyPoints.service';
 import logger from '../config/logger';
-
-/**
- * Get total loyalty points for user
- * @route GET /api/loyalty-points/total
- */
 export const getTotalPoints = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -34,11 +29,6 @@ export const getTotalPoints = async (req: Request, res: Response): Promise<void>
     return;
   }
 };
-
-/**
- * Get loyalty points history
- * @route GET /api/loyalty-points/history
- */
 export const getPointsHistory = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -68,11 +58,6 @@ export const getPointsHistory = async (req: Request, res: Response): Promise<voi
     return;
   }
 };
-
-/**
- * Get complete loyalty points summary
- * @route GET /api/loyalty-points/summary
- */
 export const getPointsSummary = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -102,11 +87,6 @@ export const getPointsSummary = async (req: Request, res: Response): Promise<voi
     return;
   }
 };
-
-/**
- * Get user's loyalty tier
- * @route GET /api/loyalty-points/tier
- */
 export const getUserTier = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -143,4 +123,3 @@ export const getUserTier = async (req: Request, res: Response): Promise<void> =>
     return;
   }
 };
-

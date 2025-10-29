@@ -23,8 +23,6 @@ export class RegisterComponent {
 
   submit() {
     if (this.form.invalid) return;
-
-
     const email = this.form.value.email ?? '';
     const password = this.form.value.password ?? ''
     const confirm = this.form.value.confirm ?? '';
@@ -38,7 +36,7 @@ export class RegisterComponent {
       next: (response) => {
         console.log('Registration successful:', response);
         alert('Account created successfully! You are now logged in.');
-        // User is automatically logged in after registration
+        
         this.router.navigate(['/dashboard']);
       },
       error: err => {

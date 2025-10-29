@@ -4,25 +4,25 @@
   <div class="dashboard-container">
     <h1 class="dashboard-title">📊 Admin Dashboard - <span>Eventino</span></h1>
 
-    <!-- Loading State -->
+    
     <div *ngIf="loading" class="loading-container">
       <div class="spinner"></div>
       <p>Se încarcă statisticile...</p>
     </div>
 
-    <!-- Error State -->
+    
     <div *ngIf="error && !loading" class="error-container">
       <p class="error-message">❌ {{ error }}</p>
       <button (click)="loadDashboardStats()" class="btn-retry">Încearcă din nou</button>
     </div>
 
-    <!-- Dashboard Content -->
+    
     <div *ngIf="stats && !loading && !error" class="dashboard-content">
       
-      <!-- Summary Cards -->
+      
       <div class="stats-grid">
         
-        <!-- Users Card -->
+        
         <div class="stat-card users-card">
           <div class="stat-icon">👥</div>
           <div class="stat-details">
@@ -33,7 +33,7 @@
           </div>
         </div>
 
-        <!-- Events Card -->
+        
         <div class="stat-card events-card">
           <div class="stat-icon">🎭</div>
           <div class="stat-details">
@@ -44,7 +44,7 @@
           </div>
         </div>
 
-        <!-- Revenue Card -->
+        
         <div class="stat-card revenue-card">
           <div class="stat-icon">💰</div>
           <div class="stat-details">
@@ -55,7 +55,7 @@
           </div>
         </div>
 
-        <!-- Reservations Card -->
+        
         <div class="stat-card reservations-card">
           <div class="stat-icon">🎫</div>
           <div class="stat-details">
@@ -68,7 +68,7 @@
         
       </div>
 
-      <!-- Popular Events Section -->
+      
       <div class="section-container">
         <h2 class="section-title">🔥 Cele mai populare evenimente</h2>
         <div class="popular-events-list">
@@ -88,7 +88,7 @@
         </div>
       </div>
 
-      <!-- Events by Category -->
+      
       <div class="section-container">
         <h2 class="section-title">📁 Evenimente pe categorii</h2>
         <div class="category-grid">
@@ -102,7 +102,7 @@
         </div>
       </div>
 
-      <!-- Daily Revenue Chart (Last 7 days) -->
+      
       <div class="section-container" *ngIf="stats.reservations.dailyRevenue.length > 0">
         <h2 class="section-title">📈 Venituri zilnice (ultimele 7 zile)</h2>
         <div class="daily-revenue-list">
@@ -114,7 +114,7 @@
         </div>
       </div>
 
-      <!-- Quick Actions -->
+      
       <div class="section-container">
         <h2 class="section-title">⚡ Acțiuni rapide</h2>
         <div class="quick-actions">

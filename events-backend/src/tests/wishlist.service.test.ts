@@ -1,7 +1,5 @@
 import { WishlistService } from '../services/wishlist.service';
 import { PrismaClient } from '@prisma/client';
-
-// Mock Prisma Client
 const mockPrisma = {
   wishlist: {
     create: jest.fn(),
@@ -258,4 +256,3 @@ describe('WishlistService', () => {
     });
   });
 });
-

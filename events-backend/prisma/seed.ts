@@ -1,4 +1,4 @@
-/// <reference types="node" />
+
 import { PrismaClient, Role } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting database seed...');
 
-  // Clear existing data (optional - comentează dacă vrei să păstrezi datele existente)
+  
   console.log('🗑️  Clearing existing data...');
   await prisma.ticketReservation.deleteMany();
   await prisma.paidReservation.deleteMany();
@@ -17,9 +17,9 @@ async function main() {
   await prisma.event.deleteMany();
   await prisma.user.deleteMany();
 
-  // ============================================================================
-  // USERS
-  // ============================================================================
+  
+  
+  
   console.log('👥 Creating users...');
   
   const adminPassword = await bcrypt.hash('Admin123!', 10);
@@ -43,12 +43,12 @@ async function main() {
 
   console.log(`✅ Created users: admin@test.com, ioana@email.com`);
 
-  // ============================================================================
-  // EVENTS
-  // ============================================================================
+  
+  
+  
   console.log('🎵 Creating events...');
 
-  // Event 1: The Phantom of the Opera (cu seat map)
+  
   const phantom = await prisma.event.create({
     data: {
       title: 'The Phantom of the Opera',
@@ -66,7 +66,7 @@ async function main() {
     },
   });
 
-  // Event 2: Test Event Interceptor
+  
   const testEvent = await prisma.event.create({
     data: {
       title: 'Test Event Interceptor',
@@ -84,7 +84,7 @@ async function main() {
     },
   });
 
-  // Event 3: Rock Festival 2026 (CU SEAT MAP - cel din screenshot)
+  
   const rockFestival = await prisma.event.create({
     data: {
       title: 'Rock Festival 2026',
@@ -102,7 +102,7 @@ async function main() {
     },
   });
 
-  // Event 4: Concert Rock 2026
+  
   const concertRock = await prisma.event.create({
     data: {
       title: 'Concert Rock 2026',
@@ -122,12 +122,12 @@ async function main() {
 
   console.log(`✅ Created ${4} events`);
 
-  // ============================================================================
-  // TICKET TYPES
-  // ============================================================================
+  
+  
+  
   console.log('🎫 Creating ticket types...');
 
-  // Phantom Opera - Ticket Types
+  
   await prisma.ticketType.createMany({
     data: [
       { eventId: phantom.id, name: 'VIP', price: 350, availableQuantity: 50 },
@@ -135,14 +135,14 @@ async function main() {
     ],
   });
 
-  // Test Event - Ticket Types
+  
   await prisma.ticketType.createMany({
     data: [
       { eventId: testEvent.id, name: 'General Admission', price: 100, availableQuantity: 500 },
     ],
   });
 
-  // Rock Festival 2026 - Ticket Types (cel cu B1)
+  
   await prisma.ticketType.createMany({
     data: [
       { eventId: rockFestival.id, name: 'VIP', price: 550, availableQuantity: 100 },
@@ -150,7 +150,7 @@ async function main() {
     ],
   });
 
-  // Concert Rock - Ticket Types
+  
   await prisma.ticketType.createMany({
     data: [
       { eventId: concertRock.id, name: 'VIP', price: 450, availableQuantity: 80 },
@@ -160,12 +160,12 @@ async function main() {
 
   console.log(`✅ Created ticket types for all events`);
 
-  // ============================================================================
-  // SEATS - Doar pentru evenimente cu hasSeatMap = true
-  // ============================================================================
+  
+  
+  
   console.log('💺 Creating seats...');
 
-  // Phantom Opera - Seats (sectiune VIP și Standard)
+  
   const phantomSeats: Array<{
     eventId: number;
     label: string;
@@ -175,9 +175,9 @@ async function main() {
     price?: number;
     section?: string;
   }> = [];
-  // Sectiune VIP (rândurile A-C, 15 locuri per rând)
+  
   for (let row = 0; row < 3; row++) {
-    const rowLetter = String.fromCharCode(65 + row); // A, B, C
+    const rowLetter = String.fromCharCode(65 + row); 
     for (let seat = 1; seat <= 15; seat++) {
       phantomSeats.push({
         eventId: phantom.id,
@@ -190,9 +190,9 @@ async function main() {
       });
     }
   }
-  // Sectiune Standard (rândurile D-H, 20 locuri per rând)
+  
   for (let row = 3; row < 8; row++) {
-    const rowLetter = String.fromCharCode(65 + row); // D, E, F, G, H
+    const rowLetter = String.fromCharCode(65 + row); 
     for (let seat = 1; seat <= 20; seat++) {
       phantomSeats.push({
         eventId: phantom.id,
@@ -207,7 +207,7 @@ async function main() {
   }
   await prisma.seat.createMany({ data: phantomSeats });
 
-  // Rock Festival 2026 - Seats (cu B1 cel din screenshot!)
+  
   const rockSeats: Array<{
     eventId: number;
     label: string;
@@ -217,9 +217,9 @@ async function main() {
     price?: number;
     section?: string;
   }> = [];
-  // Sectiune VIP (rândurile A-B, 20 locuri per rând)
+  
   for (let row = 0; row < 2; row++) {
-    const rowLetter = String.fromCharCode(65 + row); // A, B
+    const rowLetter = String.fromCharCode(65 + row); 
     for (let seat = 1; seat <= 20; seat++) {
       rockSeats.push({
         eventId: rockFestival.id,
@@ -231,9 +231,9 @@ async function main() {
       });
     }
   }
-  // Sectiune Standard (rândurile C-F, 25 locuri per rând)
+  
   for (let row = 2; row < 6; row++) {
-    const rowLetter = String.fromCharCode(65 + row); // C, D, E, F
+    const rowLetter = String.fromCharCode(65 + row); 
     for (let seat = 1; seat <= 25; seat++) {
       rockSeats.push({
         eventId: rockFestival.id,
@@ -247,7 +247,7 @@ async function main() {
   }
   await prisma.seat.createMany({ data: rockSeats });
 
-  // Concert Rock - Seats
+  
   const concertSeats: Array<{
     eventId: number;
     label: string;
@@ -258,7 +258,7 @@ async function main() {
     section?: string;
   }> = [];
   for (let row = 0; row < 10; row++) {
-    const rowLetter = String.fromCharCode(65 + row); // A-J
+    const rowLetter = String.fromCharCode(65 + row); 
     for (let seat = 1; seat <= 30; seat++) {
       concertSeats.push({
         eventId: concertRock.id,
@@ -273,12 +273,12 @@ async function main() {
 
   console.log(`✅ Created ${phantomSeats.length + rockSeats.length + concertSeats.length} seats`);
 
-  // ============================================================================
-  // SAMPLE RESERVATION pentru Ioana - Rock Festival cu loc B1
-  // ============================================================================
+  
+  
+  
   console.log('📝 Creating sample reservation...');
 
-  // Găsește seat-ul B1 pentru Rock Festival
+  
   const seatB1 = await prisma.seat.findFirst({
     where: {
       eventId: rockFestival.id,
@@ -286,7 +286,7 @@ async function main() {
     },
   });
 
-  // Găsește ticket type Standard pentru Rock Festival
+  
   const standardTicket = await prisma.ticketType.findFirst({
     where: {
       eventId: rockFestival.id,
@@ -295,13 +295,13 @@ async function main() {
   });
 
   if (seatB1 && standardTicket) {
-    // Rezervă seat-ul B1
+    
     await prisma.seat.update({
       where: { id: seatB1.id },
       data: { isReserved: true },
     });
 
-    // Creează rezervarea
+    
     await prisma.ticketReservation.create({
       data: {
         userId: ioana.id,
@@ -315,9 +315,9 @@ async function main() {
     console.log(`✅ Created sample reservation: Ioana -> Rock Festival 2026, Seat B1`);
   }
 
-  // ============================================================================
-  // DONE!
-  // ============================================================================
+  
+  
+  
   console.log('\n✨ Database seeding completed successfully!\n');
   console.log('📊 Summary:');
   console.log(`   - Users: 2 (admin@test.com, ioana@email.com)`);

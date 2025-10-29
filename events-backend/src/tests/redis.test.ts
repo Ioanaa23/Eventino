@@ -3,8 +3,6 @@ import { cache, isRedisConnected } from '../config/redis';
 describe('Redis Configuration', () => {
   describe('isRedisConnected', () => {
     it('should check Redis connection', async () => {
-      // This test depends on Redis being available
-      // In a real environment, you would mock the Redis client
       const connected = await isRedisConnected();
       expect(typeof connected).toBe('boolean');
     });
@@ -15,7 +13,7 @@ describe('Redis Configuration', () => {
     const testValue = { message: 'Hello World', timestamp: Date.now() };
 
     afterEach(async () => {
-      // Clean up test data
+      
       await cache.del(testKey);
     });
 
@@ -85,10 +83,3 @@ describe('Redis Configuration', () => {
     });
   });
 });
-
-
-
-
-
-
-

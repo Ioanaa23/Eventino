@@ -21,7 +21,7 @@ describe('JwtService', () => {
 
       expect(token).toBeDefined();
       expect(typeof token).toBe('string');
-      expect(token.split('.')).toHaveLength(3); // JWT has 3 parts
+      expect(token.split('.')).toHaveLength(3); 
     });
 
     it('should generate different tokens for different users', () => {
@@ -168,7 +168,7 @@ describe('JwtService', () => {
       const timeLeft = jwtService.getTimeUntilExpiration(token);
 
       expect(timeLeft).toBeGreaterThan(0);
-      // Should be approximately 24 hours (86400 seconds) minus a few seconds for execution
+      
       expect(timeLeft).toBeLessThanOrEqual(86400);
       expect(timeLeft).toBeGreaterThan(86000);
     });
@@ -238,4 +238,3 @@ describe('JwtService', () => {
     });
   });
 });
-

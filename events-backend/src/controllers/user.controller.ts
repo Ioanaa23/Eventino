@@ -1,11 +1,6 @@
 import { Request, Response } from 'express';
 import { userService } from '../services/user.service';
 import logger from '../config/logger';
-
-/**
- * Get current user profile
- * @route GET /api/users/profile
- */
 export const getUserProfile = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -41,11 +36,6 @@ export const getUserProfile = async (req: Request, res: Response): Promise<void>
     return;
   }
 };
-
-/**
- * Update user email
- * @route PUT /api/users/email
- */
 export const updateUserEmail = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -85,11 +75,6 @@ export const updateUserEmail = async (req: Request, res: Response): Promise<void
     return;
   }
 };
-
-/**
- * Change user password
- * @route PUT /api/users/password
- */
 export const changePassword = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -137,11 +122,6 @@ export const changePassword = async (req: Request, res: Response): Promise<void>
     return;
   }
 };
-
-/**
- * Get user's reservation history (both paid and unpaid)
- * @route GET /api/users/reservations/history
- */
 export const getReservationHistory = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -152,8 +132,6 @@ export const getReservationHistory = async (req: Request, res: Response): Promis
       });
       return;
     }
-
-    // Import services here to avoid circular dependencies
     const { reservationService } = await import('../services/reservation.service');
     const { paidReservationService } = await import('../services/paidReservation.service');
 
@@ -161,8 +139,6 @@ export const getReservationHistory = async (req: Request, res: Response): Promis
       reservationService.getReservationsByUserId(userId),
       paidReservationService.getPaidReservationsByUserId(userId),
     ]);
-
-    // Format response
     const history = {
       unpaid: unpaidReservations.map((r: any) => ({
         id: r.id,
@@ -211,11 +187,6 @@ export const getReservationHistory = async (req: Request, res: Response): Promis
     return;
   }
 };
-
-/**
- * Delete user account
- * @route DELETE /api/users/account
- */
 export const deleteUserAccount = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -228,8 +199,6 @@ export const deleteUserAccount = async (req: Request, res: Response): Promise<vo
     }
 
     const { password } = req.body;
-
-    // Verify password before deletion
     const user = await userService.findById(userId);
     if (!user) {
       res.status(404).json({
@@ -247,8 +216,6 @@ export const deleteUserAccount = async (req: Request, res: Response): Promise<vo
       });
       return;
     }
-
-    // Delete user (cascade will handle reservations, wishlist, etc.)
     await userService.deleteUser(userId);
 
     res.status(200).json({
@@ -266,4 +233,3 @@ export const deleteUserAccount = async (req: Request, res: Response): Promise<vo
     return;
   }
 };
-

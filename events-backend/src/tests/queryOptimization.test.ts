@@ -74,7 +74,7 @@ describe('Query Optimization Helpers', () => {
 
     it('should handle odd total items', () => {
       const result = getPaginationMeta(95, 1, 10);
-      expect(result.totalPages).toBe(10); // Math.ceil(95/10) = 10
+      expect(result.totalPages).toBe(10); 
     });
   });
 
@@ -149,10 +149,3 @@ describe('Query Optimization Helpers', () => {
     });
   });
 });
-
-
-
-
-
-
-

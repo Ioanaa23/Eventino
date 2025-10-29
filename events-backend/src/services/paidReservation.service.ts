@@ -7,26 +7,12 @@ import {
 import logger from '../config/logger';
 import { ticketTypeService } from './ticketType.service';
 import { seatService } from './seat.service';
-
-/**
- * PaidReservationService
- * Handles all business logic for paid reservations (completed purchases)
- */
 export class PaidReservationService {
   private prisma: PrismaClient;
 
   constructor(prisma: PrismaClient) {
     this.prisma = prisma;
   }
-
-  /**
-   * Create a new paid reservation
-   * - Validates event, ticket type, and seat (if provided)
-   * - Reserves seat if hasSeatMap
-   * - Decreases ticket type quantity
-   * - Grants loyalty points from event
-   * - Stores Stripe session ID and payment amount
-   */
   async createPaidReservation(
     data: CreatePaidReservationRequest
   ): Promise<PaidReservation> {
@@ -37,8 +23,6 @@ export class PaidReservationService {
         ticketTypeId: data.ticketTypeId,
         amount: data.amount,
       });
-
-      // Verify event exists
       const event = await this.prisma.event.findUnique({
         where: { id: data.eventId },
       });
@@ -46,20 +30,14 @@ export class PaidReservationService {
       if (!event) {
         throw new Error(`Event with ID ${data.eventId} not found`);
       }
-
-      // Check if event has already passed
       const eventDate = new Date(event.date);
       const now = new Date();
-      
-      // Set time to start of day for comparison
       eventDate.setHours(0, 0, 0, 0);
       now.setHours(0, 0, 0, 0);
       
       if (eventDate < now) {
         throw new Error('Cannot purchase tickets for past events. This event has already occurred.');
       }
-
-      // Verify ticket type exists and belongs to event
       const ticketType = await ticketTypeService.getTicketTypeById(
         data.ticketTypeId
       );
@@ -69,15 +47,11 @@ export class PaidReservationService {
           `Ticket type with ID ${data.ticketTypeId} not found for this event`
         );
       }
-
-      // Check ticket availability
       if (ticketType.availableQuantity <= 0) {
         throw new Error(
           `No tickets available for ${ticketType.name}`
         );
       }
-
-      // If seat is provided, verify and reserve it
       if (data.seatId) {
         if (!event.hasSeatMap) {
           throw new Error('This event does not have a seat map');
@@ -90,22 +64,11 @@ export class PaidReservationService {
             `Seat with ID ${data.seatId} not found for this event`
           );
         }
-
-        // Note: We don't check if seat is already reserved here because:
-        // - Seat might be reserved by unpaid TicketReservation from the same user
-        // - After payment, we delete the unpaid reservation and keep this paid one
-        // - The seat remains reserved (isReserved: true) for this paid reservation
-
-        // Ensure seat is marked as reserved (in case it wasn't already)
         if (!seat.isReserved) {
           await seatService.reserveSeat(data.seatId);
         }
       }
-
-      // Decrease ticket type quantity
       await ticketTypeService.decreaseAvailableQuantity(data.ticketTypeId, 1);
-
-      // Create paid reservation
       const paidReservation = await this.prisma.paidReservation.create({
         data: {
           userId: data.userId,
@@ -126,10 +89,6 @@ export class PaidReservationService {
       throw error;
     }
   }
-
-  /**
-   * Get paid reservation by ID
-   */
   async getPaidReservationById(id: number): Promise<PaidReservation | null> {
     try {
       return await this.prisma.paidReservation.findUnique({
@@ -145,10 +104,6 @@ export class PaidReservationService {
       throw error;
     }
   }
-
-  /**
-   * Get paid reservation by Stripe session ID
-   */
   async getPaidReservationByStripeSessionId(
     stripeSessionId: string
   ): Promise<PaidReservation | null> {
@@ -169,10 +124,6 @@ export class PaidReservationService {
       throw error;
     }
   }
-
-  /**
-   * Get all paid reservations for a user
-   */
   async getPaidReservationsByUserId(userId: number): Promise<PaidReservation[]> {
     try {
       return await this.prisma.paidReservation.findMany({
@@ -189,10 +140,6 @@ export class PaidReservationService {
       throw error;
     }
   }
-
-  /**
-   * Get all paid reservations for an event
-   */
   async getPaidReservationsByEventId(eventId: number): Promise<PaidReservation[]> {
     try {
       return await this.prisma.paidReservation.findMany({
@@ -209,10 +156,6 @@ export class PaidReservationService {
       throw error;
     }
   }
-
-  /**
-   * Get all paid reservations (admin only)
-   */
   async getAllPaidReservations(): Promise<PaidReservation[]> {
     try {
       return await this.prisma.paidReservation.findMany({
@@ -229,17 +172,12 @@ export class PaidReservationService {
       throw error;
     }
   }
-
-  /**
-   * Update a paid reservation
-   * Useful for updating payment status after Stripe webhook
-   */
   async updatePaidReservation(
     id: number,
     data: UpdatePaidReservationRequest
   ): Promise<PaidReservation> {
     try {
-      // Verify reservation exists
+      
       const existing = await this.getPaidReservationById(id);
       if (!existing) {
         throw new Error(`Paid reservation with ID ${id} not found`);
@@ -262,35 +200,22 @@ export class PaidReservationService {
       throw error;
     }
   }
-
-  /**
-   * Delete a paid reservation
-   * - Unreserves seat if applicable
-   * - Increases ticket type quantity
-   * CAUTION: Should only be used for refunds or admin corrections
-   */
   async deletePaidReservation(id: number): Promise<PaidReservation> {
     try {
-      // Verify reservation exists
+      
       const existing = await this.getPaidReservationById(id);
       if (!existing) {
         throw new Error(`Paid reservation with ID ${id} not found`);
       }
-
-      // Unreserve seat if applicable
       if (existing.seatId) {
         await seatService.unreserveSeat(existing.seatId);
       }
-
-      // Increase ticket type quantity (refund)
       if (existing.ticketTypeId) {
         await ticketTypeService.increaseAvailableQuantity(
           existing.ticketTypeId,
           1
         );
       }
-
-      // Delete paid reservation
       const paidReservation = await this.prisma.paidReservation.delete({
         where: { id },
       });
@@ -302,11 +227,6 @@ export class PaidReservationService {
       throw error;
     }
   }
-
-  /**
-   * Convert PaidReservation to PublicPaidReservation
-   * Returns nested objects for frontend compatibility
-   */
   toPublicPaidReservation(reservation: any): any {
     return {
       id: reservation.id,
@@ -319,7 +239,7 @@ export class PaidReservationService {
       isPaid: reservation.isPaid,
       createdAt: reservation.createdAt.toISOString(),
       updatedAt: reservation.updatedAt.toISOString(),
-      // Nested objects for frontend compatibility
+      
       event: reservation.event ? {
         id: reservation.event.id,
         title: reservation.event.title,
@@ -338,16 +258,9 @@ export class PaidReservationService {
       } : null,
     };
   }
-
-  /**
-   * Convert array of PaidReservations to PublicPaidReservations
-   */
   toPublicPaidReservations(reservations: any[]): PublicPaidReservation[] {
     return reservations.map((r) => this.toPublicPaidReservation(r));
   }
 }
-
-// Export singleton instance
 import prisma from '../config/database';
 export const paidReservationService = new PaidReservationService(prisma);
-

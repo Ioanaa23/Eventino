@@ -4,23 +4,13 @@ import { jwtService } from '../services/jwt.service';
 import { AuthResponse, UserIdResponse } from '../types';
 import logger from '../config/logger';
 import { getCurrentUser } from '../middleware/auth';
-
-/**
- * AuthController - Handles authentication-related requests
- */
 export class AuthController {
-  /**
-   * Register a new user
-   * POST /api/auth/register
-   * Body: { email: string, password: string, confirmPassword: string }
-   */
+  
   async register(req: Request, res: Response): Promise<void> {
     try {
       const { email, password } = req.body;
 
       logger.info(`Registration attempt for email: ${email}`);
-
-      // Check if user already exists
       const existingUser = await userService.findByEmail(email);
       if (existingUser) {
         logger.warn(`Registration failed: Email already exists - ${email}`);
@@ -30,11 +20,7 @@ export class AuthController {
         } as AuthResponse);
         return;
       }
-
-      // Create new user
       const newUser = await userService.createUser(email, password);
-
-      // Generate JWT token
       const token = jwtService.generateToken({
         id: newUser.id,
         userId: newUser.id,
@@ -60,19 +46,11 @@ export class AuthController {
       } as AuthResponse);
     }
   }
-
-  /**
-   * Login user
-   * POST /api/auth/login
-   * Body: { email: string, password: string }
-   */
   async login(req: Request, res: Response): Promise<void> {
     try {
       const { email, password } = req.body;
 
       logger.info(`Login attempt for email: ${email}`);
-
-      // Find user by email
       const user = await userService.findByEmail(email);
       if (!user) {
         logger.warn(`Login failed: User not found - ${email}`);
@@ -82,8 +60,6 @@ export class AuthController {
         } as AuthResponse);
         return;
       }
-
-      // Verify password
       const isPasswordValid = await userService.verifyPassword(
         password,
         user.password
@@ -97,16 +73,12 @@ export class AuthController {
         } as AuthResponse);
         return;
       }
-
-      // Generate JWT token
       const token = jwtService.generateToken({
         id: user.id,
         userId: user.id,
         email: user.email,
         roles: user.roles,
       });
-
-      // Convert to public user (remove password)
       const publicUser = userService.toPublicUser(user);
 
       logger.info(`User logged in successfully: ${user.id} (${email})`);
@@ -127,15 +99,9 @@ export class AuthController {
       } as AuthResponse);
     }
   }
-
-  /**
-   * Get current user ID from JWT token
-   * GET /api/auth/user-id
-   * Requires authentication (JWT token in Authorization header)
-   */
   async getUserId(req: Request, res: Response): Promise<void> {
     try {
-      // User is already attached to req by authenticate middleware
+      
       const user = getCurrentUser(req);
 
       logger.info(`User ID requested: ${user.userId}`);
@@ -152,17 +118,9 @@ export class AuthController {
       });
     }
   }
-
-  /**
-   * Get current user profile
-   * GET /api/auth/me
-   * Requires authentication (JWT token in Authorization header)
-   */
   async getCurrentUserProfile(req: Request, res: Response): Promise<void> {
     try {
       const user = getCurrentUser(req);
-
-      // Get full user profile
       const userProfile = await userService.getPublicUserById(user.userId);
 
       if (!userProfile) {
@@ -188,12 +146,6 @@ export class AuthController {
       });
     }
   }
-
-  /**
-   * Refresh JWT token
-   * POST /api/auth/refresh
-   * Body: { refreshToken: string }
-   */
   async refreshToken(req: Request, res: Response): Promise<void> {
     try {
       const { refreshToken } = req.body;
@@ -205,11 +157,7 @@ export class AuthController {
         });
         return;
       }
-
-      // Verify refresh token
       const decoded = jwtService.verifyToken(refreshToken);
-
-      // Check if user still exists
       const user = await userService.findById(decoded.userId);
       if (!user) {
         logger.warn(`Token refresh failed: User not found - ${decoded.userId}`);
@@ -219,16 +167,12 @@ export class AuthController {
         });
         return;
       }
-
-      // Generate new access token
       const newToken = jwtService.generateToken({
         id: user.id,
         userId: user.id,
         email: user.email,
         roles: user.roles,
       });
-
-      // Generate new refresh token
       const newRefreshToken = jwtService.generateRefreshToken({
         id: user.id,
         userId: user.id,
@@ -253,12 +197,6 @@ export class AuthController {
       });
     }
   }
-
-  /**
-   * Logout user (client-side token removal)
-   * POST /api/auth/logout
-   * Note: Since we use JWT, logout is mainly handled client-side by removing the token
-   */
   async logout(req: Request, res: Response): Promise<void> {
     try {
       const user = getCurrentUser(req);
@@ -277,10 +215,4 @@ export class AuthController {
     }
   }
 }
-
-// Export singleton instance
 export const authController = new AuthController();
-
-
-
-

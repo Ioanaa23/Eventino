@@ -2,34 +2,18 @@ import { PrismaClient } from '@prisma/client';
 import prisma from '../config/database';
 import logger from '../config/logger';
 import { loyaltyPointsService } from './loyaltyPoints.service';
-
-/**
- * Discount code configuration
- */
 export interface DiscountCode {
   code: string;
-  discount: number; // Percentage (5, 10, 15, etc.)
+  discount: number; 
   requiredPoints: number;
   description: string;
 }
-
-/**
- * Available discount for user
- */
 export interface AvailableDiscount extends DiscountCode {
   isAvailable: boolean;
-  pointsNeeded?: number; // Points needed to unlock (if not available)
+  pointsNeeded?: number; 
 }
-
-/**
- * DiscountService - Handles discount code validation and application
- */
 export class DiscountService {
   private prisma: PrismaClient;
-
-  // Discount codes configuration based on loyalty points
-  // Updated thresholds - VERY HIGH points required for better exclusivity
-  // Based on: Iron Maiden type events give 250 points each
   private discountCodes: DiscountCode[] = [
     { code: 'RED5', discount: 5, requiredPoints: 150, description: 'Reducere 5% - necesită 150 puncte' },
     { code: 'RED10', discount: 10, requiredPoints: 400, description: 'Reducere 10% - necesită 400 puncte' },
@@ -42,10 +26,6 @@ export class DiscountService {
   constructor(prismaClient: PrismaClient = prisma) {
     this.prisma = prismaClient;
   }
-
-  /**
-   * Get all discount codes with availability for user
-   */
   async getAvailableDiscounts(userId: number): Promise<AvailableDiscount[]> {
     try {
       const totalPoints = await loyaltyPointsService.getTotalPoints(userId);
@@ -72,10 +52,6 @@ export class DiscountService {
       throw new Error('Failed to get available discounts');
     }
   }
-
-  /**
-   * Get only unlocked (available) discount codes for user
-   */
   async getUnlockedDiscounts(userId: number): Promise<DiscountCode[]> {
     try {
       const allDiscounts = await this.getAvailableDiscounts(userId);
@@ -95,10 +71,6 @@ export class DiscountService {
       throw new Error('Failed to get unlocked discounts');
     }
   }
-
-  /**
-   * Validate discount code for user
-   */
   async validateDiscountCode(userId: number, code: string): Promise<{
     valid: boolean;
     discount?: number;
@@ -141,10 +113,6 @@ export class DiscountService {
       throw new Error('Failed to validate discount code');
     }
   }
-
-  /**
-   * Calculate discounted price
-   */
   calculateDiscountedPrice(originalPrice: number, discountPercentage: number): number {
     if (discountPercentage < 0 || discountPercentage > 100) {
       throw new Error('Invalid discount percentage');
@@ -153,12 +121,8 @@ export class DiscountService {
     const discountAmount = (originalPrice * discountPercentage) / 100;
     const finalPrice = originalPrice - discountAmount;
 
-    return Math.max(0, Math.round(finalPrice * 100) / 100); // Round to 2 decimals
+    return Math.max(0, Math.round(finalPrice * 100) / 100); 
   }
-
-  /**
-   * Get best available discount for user
-   */
   async getBestDiscount(userId: number): Promise<DiscountCode | null> {
     try {
       const unlocked = await this.getUnlockedDiscounts(userId);
@@ -166,8 +130,6 @@ export class DiscountService {
       if (unlocked.length === 0) {
         return null;
       }
-
-      // Return the highest discount available
       const best = unlocked.reduce((prev, current) => 
         current.discount > prev.discount ? current : prev
       );
@@ -180,7 +142,4 @@ export class DiscountService {
     }
   }
 }
-
-// Export singleton instance
 export const discountService = new DiscountService();
-

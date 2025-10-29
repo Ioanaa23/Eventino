@@ -3,18 +3,6 @@ import { adminService } from '../services/admin.service';
 import { userService } from '../services/user.service';
 import { asyncHandler } from '../utils/asyncHandler';
 import logger from '../config/logger';
-
-/**
- * AdminController
- * Handles HTTP requests for admin panel and management
- * All endpoints are protected and require ADMIN role
- */
-
-/**
- * Get dashboard statistics
- * GET /api/admin/stats/dashboard
- * Admin only
- */
 export const getDashboardStats = asyncHandler(
   async (req: Request, res: Response) => {
     logger.info(`GET /api/admin/stats/dashboard - User: ${req.user?.userId}`);
@@ -27,12 +15,6 @@ export const getDashboardStats = asyncHandler(
     });
   }
 );
-
-/**
- * Get user statistics
- * GET /api/admin/stats/users
- * Admin only
- */
 export const getUserStats = asyncHandler(
   async (req: Request, res: Response) => {
     logger.info(`GET /api/admin/stats/users - User: ${req.user?.userId}`);
@@ -45,12 +27,6 @@ export const getUserStats = asyncHandler(
     });
   }
 );
-
-/**
- * Get event statistics
- * GET /api/admin/stats/events
- * Admin only
- */
 export const getEventStats = asyncHandler(
   async (req: Request, res: Response) => {
     logger.info(`GET /api/admin/stats/events - User: ${req.user?.userId}`);
@@ -63,12 +39,6 @@ export const getEventStats = asyncHandler(
     });
   }
 );
-
-/**
- * Get reservation statistics
- * GET /api/admin/stats/reservations
- * Admin only
- */
 export const getReservationStats = asyncHandler(
   async (req: Request, res: Response) => {
     logger.info(`GET /api/admin/stats/reservations - User: ${req.user?.userId}`);
@@ -81,12 +51,6 @@ export const getReservationStats = asyncHandler(
     });
   }
 );
-
-/**
- * Get all users with pagination
- * GET /api/admin/users?page=1&limit=50
- * Admin only
- */
 export const getAllUsers = asyncHandler(
   async (req: Request, res: Response) => {
     const page = req.query.page ? Number(req.query.page) : 1;
@@ -102,19 +66,11 @@ export const getAllUsers = asyncHandler(
     });
   }
 );
-
-/**
- * Delete a user
- * DELETE /api/admin/users/:userId
- * Admin only
- */
 export const deleteUser = asyncHandler(
   async (req: Request, res: Response) => {
     const userId = Number(req.params.userId);
 
     logger.info(`DELETE /api/admin/users/${userId} - Admin: ${req.user?.userId}`);
-
-    // Nu permite admin să se șteargă singur
     if (userId === req.user?.userId) {
       res.status(400).json({
         success: false,
@@ -131,21 +87,12 @@ export const deleteUser = asyncHandler(
     });
   }
 );
-
-/**
- * Update user role
- * PUT /api/admin/users/:userId/role
- * Body: { roles: ['USER'] | ['ADMIN'] | ['USER', 'ADMIN'] }
- * Admin only
- */
 export const updateUserRole = asyncHandler(
   async (req: Request, res: Response) => {
     const userId = Number(req.params.userId);
     const { roles } = req.body;
 
     logger.info(`PUT /api/admin/users/${userId}/role - New roles: ${roles}`);
-
-    // Validare
     if (!roles || !Array.isArray(roles)) {
       res.status(400).json({
         success: false,
@@ -174,12 +121,6 @@ export const updateUserRole = asyncHandler(
     });
   }
 );
-
-/**
- * Get detailed event report
- * GET /api/admin/events/:eventId/report
- * Admin only
- */
 export const getEventReport = asyncHandler(
   async (req: Request, res: Response) => {
     const eventId = Number(req.params.eventId);
@@ -194,20 +135,11 @@ export const getEventReport = asyncHandler(
     });
   }
 );
-
-/**
- * Create new user
- * POST /api/admin/users
- * Body: { email: string, password: string, roles?: string[] }
- * Admin only
- */
 export const createUser = asyncHandler(
   async (req: Request, res: Response) => {
     const { email, password, roles } = req.body;
 
     logger.info(`POST /api/admin/users - Creating user: ${email}`);
-
-    // Validare
     if (!email || !password) {
       res.status(400).json({
         success: false,
@@ -215,8 +147,6 @@ export const createUser = asyncHandler(
       });
       return;
     }
-
-    // Validare email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       res.status(400).json({
@@ -225,8 +155,6 @@ export const createUser = asyncHandler(
       });
       return;
     }
-
-    // Validare password strength
     if (password.length < 6) {
       res.status(400).json({
         success: false,
@@ -234,8 +162,6 @@ export const createUser = asyncHandler(
       });
       return;
     }
-
-    // Validare roles
     const userRoles = roles || ['USER'];
     const validRoles = userRoles.every((role: string) =>
       ['USER', 'ADMIN'].includes(role)
@@ -269,4 +195,3 @@ export const createUser = asyncHandler(
     }
   }
 );
-

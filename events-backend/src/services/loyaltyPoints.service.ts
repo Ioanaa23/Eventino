@@ -1,10 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import prisma from '../config/database';
 import logger from '../config/logger';
-
-/**
- * Loyalty points history entry
- */
 export interface LoyaltyPointsHistory {
   id: number;
   eventTitle: string;
@@ -13,10 +9,6 @@ export interface LoyaltyPointsHistory {
   createdAt: Date;
   type: 'reservation' | 'paid_reservation';
 }
-
-/**
- * Loyalty points summary
- */
 export interface LoyaltyPointsSummary {
   totalPoints: number;
   pointsFromReservations: number;
@@ -25,27 +17,14 @@ export interface LoyaltyPointsSummary {
   totalPaidReservations: number;
   history: LoyaltyPointsHistory[];
 }
-
-/**
- * LoyaltyPointsService - Handles loyalty points tracking and calculations
- */
 export class LoyaltyPointsService {
   private prisma: PrismaClient;
 
   constructor(prismaClient: PrismaClient = prisma) {
     this.prisma = prismaClient;
   }
-
-  /**
-   * Calculate total loyalty points for a user
-   * Points are only counted from PAID reservations, not unpaid ones
-   * @param userId - User ID
-   * @returns Total loyalty points
-   */
   async getTotalPoints(userId: number): Promise<number> {
     try {
-      // Get points ONLY from paid reservations
-      // Unpaid reservations don't grant actual loyalty points
       const paidReservationsPoints = await this.prisma.paidReservation.aggregate({
         where: { userId },
         _sum: {
@@ -62,12 +41,6 @@ export class LoyaltyPointsService {
       throw new Error('Failed to calculate loyalty points');
     }
   }
-
-  /**
-   * Get loyalty points from paid reservations only
-   * @param userId - User ID
-   * @returns Points from paid reservations
-   */
   async getPaidReservationsPoints(userId: number): Promise<number> {
     try {
       const result = await this.prisma.paidReservation.aggregate({
@@ -83,12 +56,6 @@ export class LoyaltyPointsService {
       throw new Error('Failed to get paid reservations points');
     }
   }
-
-  /**
-   * Get loyalty points from unpaid reservations only
-   * @param userId - User ID
-   * @returns Points from unpaid reservations
-   */
   async getUnpaidReservationsPoints(userId: number): Promise<number> {
     try {
       const result = await this.prisma.ticketReservation.aggregate({
@@ -104,15 +71,9 @@ export class LoyaltyPointsService {
       throw new Error('Failed to get unpaid reservations points');
     }
   }
-
-  /**
-   * Get complete loyalty points history
-   * @param userId - User ID
-   * @returns Loyalty points history with event details
-   */
   async getPointsHistory(userId: number): Promise<LoyaltyPointsHistory[]> {
     try {
-      // Get unpaid reservations history
+      
       const reservations = await this.prisma.ticketReservation.findMany({
         where: {
           userId,
@@ -130,8 +91,6 @@ export class LoyaltyPointsService {
           createdAt: 'desc',
         },
       });
-
-      // Get paid reservations history
       const paidReservations = await this.prisma.paidReservation.findMany({
         where: {
           userId,
@@ -149,8 +108,6 @@ export class LoyaltyPointsService {
           createdAt: 'desc',
         },
       });
-
-      // Combine and format history
       const history: LoyaltyPointsHistory[] = [
         ...reservations.map((r) => ({
           id: r.id,
@@ -169,8 +126,6 @@ export class LoyaltyPointsService {
           type: 'paid_reservation' as const,
         })),
       ];
-
-      // Sort by creation date (most recent first)
       history.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
       logger.info(`Retrieved ${history.length} loyalty points history entries for user ${userId}`);
@@ -180,12 +135,6 @@ export class LoyaltyPointsService {
       throw new Error('Failed to get loyalty points history');
     }
   }
-
-  /**
-   * Get complete loyalty points summary
-   * @param userId - User ID
-   * @returns Complete summary with total points, breakdown, and history
-   */
   async getPointsSummary(userId: number): Promise<LoyaltyPointsSummary> {
     try {
       const [totalPoints, pointsFromReservations, pointsFromPaidReservations, history] =
@@ -195,8 +144,6 @@ export class LoyaltyPointsService {
           this.getPaidReservationsPoints(userId),
           this.getPointsHistory(userId),
         ]);
-
-      // Count total reservations
       const totalReservations = await this.prisma.ticketReservation.count({
         where: { userId },
       });
@@ -221,12 +168,6 @@ export class LoyaltyPointsService {
       throw new Error('Failed to get loyalty points summary');
     }
   }
-
-  /**
-   * Calculate user's loyalty tier based on total points
-   * @param userId - User ID
-   * @returns Loyalty tier name
-   */
   async getUserTier(userId: number): Promise<string> {
     try {
       const totalPoints = await this.getTotalPoints(userId);
@@ -247,18 +188,12 @@ export class LoyaltyPointsService {
       throw new Error('Failed to get user tier');
     }
   }
-
-  /**
-   * Get points needed for next tier
-   * @param userId - User ID
-   * @returns Points needed for next tier, or 0 if at max tier
-   */
   async getPointsToNextTier(userId: number): Promise<number> {
     try {
       const totalPoints = await this.getTotalPoints(userId);
 
       if (totalPoints >= 1000) {
-        return 0; // Already at max tier
+        return 0; 
       } else if (totalPoints >= 500) {
         return 1000 - totalPoints;
       } else if (totalPoints >= 250) {
@@ -273,12 +208,6 @@ export class LoyaltyPointsService {
       throw new Error('Failed to calculate points to next tier');
     }
   }
-
-  /**
-   * Get tier benefits description
-   * @param tier - Tier name
-   * @returns Array of benefits for the tier
-   */
   getTierBenefits(tier: string): string[] {
     const benefits: Record<string, string[]> = {
       PLATINUM: [
@@ -310,7 +239,4 @@ export class LoyaltyPointsService {
     return benefits[tier] || benefits.STANDARD;
   }
 }
-
-// Export singleton instance
 export const loyaltyPointsService = new LoyaltyPointsService();
-

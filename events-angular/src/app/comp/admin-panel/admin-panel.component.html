@@ -4,13 +4,13 @@
   <div class="admin-page">
     <h1 class="page-title">🎭 Gestionare Evenimente</h1>
 
-    <!-- Add Event Section -->
+    
     <div class="section-card">
       <h2 class="section-title">➕ Adaugă eveniment nou</h2>
       
       <form [formGroup]="eventForm" (ngSubmit)="addEvent()" class="event-form">
         <div class="form-grid">
-          <!-- Left Column -->
+          
           <div class="form-column">
             <div class="form-group">
               <label>Titlu *</label>
@@ -45,7 +45,7 @@
             </div>
           </div>
 
-          <!-- Right Column -->
+          
           <div class="form-column">
             <div class="form-group">
               <label>Organizator</label>
@@ -89,7 +89,7 @@
       </form>
     </div>
 
-    <!-- Events List Section -->
+    
     <div class="section-card">
       <h2 class="section-title">📋 Evenimente existente ({{ events.length }})</h2>
       

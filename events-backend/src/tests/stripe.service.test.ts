@@ -3,8 +3,6 @@ import { paidReservationService } from '../services/paidReservation.service';
 import { eventService } from '../services/event.service';
 import { ticketTypeService } from '../services/ticketType.service';
 import Stripe from 'stripe';
-
-// Mock dependencies
 jest.mock('../services/paidReservation.service');
 jest.mock('../services/event.service');
 jest.mock('../services/ticketType.service');
@@ -26,19 +24,15 @@ describe('StripeService', () => {
   let mockStripeInstance: any;
 
   beforeEach(() => {
-    // Reset all mocks
+    
     jest.clearAllMocks();
-
-    // Create service instance
     stripeService = new StripeService();
-
-    // Get mock Stripe instance
     mockStripeInstance = (stripeService as any).stripe;
   });
 
   describe('createCheckoutSession', () => {
     it('should create a checkout session successfully', async () => {
-      // Mock data
+      
       const mockEvent = {
         id: 1,
         title: 'Rock Concert',
@@ -62,8 +56,6 @@ describe('StripeService', () => {
         url: 'https://checkout.stripe.com/pay/cs_test_123',
         payment_status: 'unpaid',
       };
-
-      // Setup mocks
       (eventService.getEventById as jest.Mock).mockResolvedValue(mockEvent);
       (ticketTypeService.getTicketTypeById as jest.Mock).mockResolvedValue(mockTicketType);
       mockStripeInstance.checkout = {
@@ -71,15 +63,11 @@ describe('StripeService', () => {
           create: jest.fn().mockResolvedValue(mockSession),
         },
       };
-
-      // Execute
       const result = await stripeService.createCheckoutSession({
         userId: 1,
         eventId: 1,
         ticketTypeId: 1,
       });
-
-      // Verify
       expect(result).toEqual(mockSession);
       expect(eventService.getEventById).toHaveBeenCalledWith(1);
       expect(ticketTypeService.getTicketTypeById).toHaveBeenCalledWith(1);
@@ -164,7 +152,7 @@ describe('StripeService', () => {
       const mockSession: any = {
         id: 'cs_test_123',
         payment_status: 'paid',
-        amount_total: 15000, // 150.00 RON in cents
+        amount_total: 15000, 
         metadata: {
           userId: '1',
           eventId: '1',
@@ -304,7 +292,7 @@ describe('StripeService', () => {
     });
 
     it('should throw error if webhook secret not configured', () => {
-      // Temporarily override config
+      
       const originalConfig = require('../config/env').config;
       jest.doMock('../config/env', () => ({
         config: {
@@ -318,11 +306,9 @@ describe('StripeService', () => {
 
       const rawBody = '{"type": "test"}';
       const signature = 'mock_signature';
-
-      // Stripe will throw an error when trying to verify with invalid signature
       expect(() => {
         stripeService.constructWebhookEvent(rawBody, signature);
-      }).toThrow(); // Accept any error - Stripe validation will fail
+      }).toThrow(); 
     });
   });
 
@@ -437,7 +423,3 @@ describe('StripeService', () => {
     });
   });
 });
-
-
-
-

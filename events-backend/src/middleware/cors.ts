@@ -1,15 +1,11 @@
 import cors from 'cors';
 import { config } from '../config/env';
-
-// CORS configuration
 const corsOptions: cors.CorsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps, curl, postman)
+    
     if (!origin) {
       return callback(null, true);
     }
-
-    // List of allowed origins
     const allowedOrigins = [
       config.frontend.url,
       'http://localhost:4200',
@@ -26,12 +22,7 @@ const corsOptions: cors.CorsOptions = {
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   exposedHeaders: ['Content-Range', 'X-Content-Range'],
-  maxAge: 86400, // 24 hours
+  maxAge: 86400, 
 };
 
 export default cors(corsOptions);
-
-
-
-
-

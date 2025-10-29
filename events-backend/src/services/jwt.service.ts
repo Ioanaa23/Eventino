@@ -2,10 +2,6 @@ import jwt from 'jsonwebtoken';
 import { config } from '../config/env';
 import { CustomUserDetails, JwtPayload } from '../types';
 import logger from '../config/logger';
-
-/**
- * JwtService - Handles JWT token generation and verification
- */
 export class JwtService {
   private secret: string;
   private expiresIn: string;
@@ -14,12 +10,6 @@ export class JwtService {
     this.secret = config.jwt.secret;
     this.expiresIn = config.jwt.expiresIn;
   }
-
-  /**
-   * Generate a JWT token
-   * @param userDetails - User details to encode in the token
-   * @returns JWT token string
-   */
   generateToken(userDetails: CustomUserDetails): string {
     try {
       const payload: JwtPayload = {
@@ -40,13 +30,6 @@ export class JwtService {
       throw new Error('Failed to generate token');
     }
   }
-
-  /**
-   * Verify and decode a JWT token
-   * @param token - JWT token string
-   * @returns Decoded JWT payload
-   * @throws Error if token is invalid or expired
-   */
   verifyToken(token: string): JwtPayload {
     try {
       const decoded = jwt.verify(token, this.secret) as JwtPayload;
@@ -65,12 +48,6 @@ export class JwtService {
       }
     }
   }
-
-  /**
-   * Decode a JWT token without verifying (useful for debugging)
-   * @param token - JWT token string
-   * @returns Decoded payload or null if invalid
-   */
   decodeToken(token: string): JwtPayload | null {
     try {
       const decoded = jwt.decode(token) as JwtPayload;
@@ -80,12 +57,6 @@ export class JwtService {
       return null;
     }
   }
-
-  /**
-   * Check if a token is expired
-   * @param token - JWT token string
-   * @returns True if token is expired
-   */
   isTokenExpired(token: string): boolean {
     try {
       const decoded = this.decodeToken(token);
@@ -100,12 +71,6 @@ export class JwtService {
       return true;
     }
   }
-
-  /**
-   * Extract token from Authorization header
-   * @param authHeader - Authorization header value (e.g., "Bearer token123")
-   * @returns Extracted token or null
-   */
   extractTokenFromHeader(authHeader: string | undefined): string | null {
     if (!authHeader) {
       return null;
@@ -119,12 +84,6 @@ export class JwtService {
 
     return parts[1];
   }
-
-  /**
-   * Generate a refresh token (longer expiration)
-   * @param userDetails - User details to encode
-   * @returns Refresh token string
-   */
   generateRefreshToken(userDetails: CustomUserDetails): string {
     try {
       const payload: JwtPayload = {
@@ -135,7 +94,7 @@ export class JwtService {
       };
 
       const token = jwt.sign(payload, this.secret, {
-        expiresIn: '7d', // Refresh token valid for 7 days
+        expiresIn: '7d', 
       });
 
       logger.info(`Refresh token generated for user: ${userDetails.userId}`);
@@ -145,12 +104,6 @@ export class JwtService {
       throw new Error('Failed to generate refresh token');
     }
   }
-
-  /**
-   * Get token expiration time
-   * @param token - JWT token string
-   * @returns Expiration date or null
-   */
   getTokenExpiration(token: string): Date | null {
     try {
       const decoded = this.decodeToken(token);
@@ -164,12 +117,6 @@ export class JwtService {
       return null;
     }
   }
-
-  /**
-   * Get time until token expires (in seconds)
-   * @param token - JWT token string
-   * @returns Seconds until expiration, or 0 if expired/invalid
-   */
   getTimeUntilExpiration(token: string): number {
     try {
       const decoded = this.decodeToken(token);
@@ -186,7 +133,4 @@ export class JwtService {
     }
   }
 }
-
-// Export singleton instance
 export const jwtService = new JwtService();
-

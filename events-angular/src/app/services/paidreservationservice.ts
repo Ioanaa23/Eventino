@@ -23,7 +23,7 @@ export interface PaidReservation {
   isPaid: boolean;
   createdAt: string;
   updatedAt: string;
-  // Nested objects for frontend compatibility
+  
   event?: {
     id: number;
     title: string;
@@ -41,8 +41,6 @@ export interface PaidReservation {
     price: number;
   };
 }
-
-// Backend response interfaces
 export interface PaidReservationResponse {
   success: boolean;
   message: string;
@@ -60,37 +58,21 @@ export class PaidReservationService {
   private baseUrl = 'http://localhost:3000/api/paid-reservations';
 
   constructor(private http: HttpClient) {}
-
-  /**
-   * Create a new paid reservation
-   */
   create(body: PaidReservationRequest): Observable<PaidReservation> {
     return this.http.post<PaidReservationResponse>(this.baseUrl, body).pipe(
       map(response => response.data)
     );
   }
-
-  /**
-   * Get current user's paid reservations
-   */
   getMyPaidReservations(): Observable<PaidReservation[]> {
     return this.http.get<PaidReservationsListResponse>(`${this.baseUrl}/my`).pipe(
       map(response => response.data)
     );
   }
-
-  /**
-   * Get paid reservation by ID
-   */
   getPaidReservationById(id: number): Observable<PaidReservation> {
     return this.http.get<PaidReservationResponse>(`${this.baseUrl}/${id}`).pipe(
       map(response => response.data)
     );
   }
-
-  /**
-   * Delete a paid reservation (admin only - refund)
-   */
   deletePaidReservation(id: number): Observable<void> {
     return this.http.delete<{ success: boolean; message: string }>(`${this.baseUrl}/${id}`).pipe(
       map(() => void 0)

@@ -1,7 +1,5 @@
 import { discountService } from '../services/discount.service';
 import { loyaltyPointsService } from '../services/loyaltyPoints.service';
-
-// Mock the loyaltyPointsService
 jest.mock('../services/loyaltyPoints.service', () => ({
   loyaltyPointsService: {
     getTotalPoints: jest.fn(),
@@ -15,7 +13,7 @@ describe('DiscountService', () => {
 
   describe('getAvailableDiscounts', () => {
     it('should return all discounts with availability status for user with 0 points', async () => {
-      // Mock user with 0 points
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(0);
 
       const discounts = await discountService.getAvailableDiscounts(1);
@@ -38,7 +36,7 @@ describe('DiscountService', () => {
     });
 
     it('should return all discounts as available for user with 2500+ points', async () => {
-      // Mock user with 2600 points (enough for all discounts)
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(2600);
 
       const discounts = await discountService.getAvailableDiscounts(1);
@@ -50,24 +48,22 @@ describe('DiscountService', () => {
     });
 
     it('should return only RED5 as available for user with 150 points', async () => {
-      // Mock user with 150 points (exactly enough for RED5)
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(150);
 
       const discounts = await discountService.getAvailableDiscounts(1);
-
-      // Only RED5 should be available
-      expect(discounts[0].isAvailable).toBe(true); // RED5 (150 points)
-      expect(discounts[1].isAvailable).toBe(false); // RED10 (400 points)
-      expect(discounts[2].isAvailable).toBe(false); // RED15 (700 points)
-      expect(discounts[3].isAvailable).toBe(false); // RED20 (1100 points)
-      expect(discounts[4].isAvailable).toBe(false); // RED25 (1600 points)
-      expect(discounts[5].isAvailable).toBe(false); // RED30 (2500 points)
+      expect(discounts[0].isAvailable).toBe(true); 
+      expect(discounts[1].isAvailable).toBe(false); 
+      expect(discounts[2].isAvailable).toBe(false); 
+      expect(discounts[3].isAvailable).toBe(false); 
+      expect(discounts[4].isAvailable).toBe(false); 
+      expect(discounts[5].isAvailable).toBe(false); 
     });
   });
 
   describe('getUnlockedDiscounts', () => {
     it('should return only unlocked discounts', async () => {
-      // Mock user with 150 points (only RED5 available)
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(150);
 
       const unlocked = await discountService.getUnlockedDiscounts(1);
@@ -79,7 +75,7 @@ describe('DiscountService', () => {
 
   describe('validateDiscountCode', () => {
     it('should validate correct discount code for user with sufficient points', async () => {
-      // Mock user with 400 points (enough for RED10)
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(400);
 
       const result = await discountService.validateDiscountCode(1, 'RED10');
@@ -89,7 +85,7 @@ describe('DiscountService', () => {
     });
 
     it('should reject discount code if user has insufficient points', async () => {
-      // Mock user with 10 points (not enough for RED15)
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(10);
 
       const result = await discountService.validateDiscountCode(1, 'RED15');
@@ -99,7 +95,7 @@ describe('DiscountService', () => {
     });
 
     it('should reject invalid discount code', async () => {
-      // Mock user with 100 points
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(100);
 
       const result = await discountService.validateDiscountCode(1, 'INVALID');
@@ -109,7 +105,7 @@ describe('DiscountService', () => {
     });
 
     it('should be case insensitive', async () => {
-      // Mock user with 400 points (enough for RED10)
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(400);
 
       const result = await discountService.validateDiscountCode(1, 'red10');
@@ -148,7 +144,7 @@ describe('DiscountService', () => {
 
   describe('getBestDiscount', () => {
     it('should return the highest available discount', async () => {
-      // Mock user with 1600 points (can access RED5, RED10, RED15, RED20, RED25)
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(1600);
 
       const best = await discountService.getBestDiscount(1);
@@ -159,15 +155,12 @@ describe('DiscountService', () => {
     });
 
     it('should return RED5 for user with 150 points', async () => {
-      // User with 150 points can only access RED5
+      
       (loyaltyPointsService.getTotalPoints as jest.Mock).mockResolvedValue(150);
 
       const best = await discountService.getBestDiscount(1);
-
-      // RED5 should be available (requires 150 points)
       expect(best).not.toBeNull();
       expect(best?.code).toBe('RED5');
     });
   });
 });
-

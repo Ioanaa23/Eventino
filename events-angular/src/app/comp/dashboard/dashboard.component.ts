@@ -21,7 +21,7 @@ export class DashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Verifică dacă utilizatorul este admin
+    
     this.isAdmin = this.authService.isAdmin();
 
     if (!this.isAdmin) {
@@ -52,8 +52,6 @@ export class DashboardComponent implements OnInit {
       }
     });
   }
-
-  // Helper methods pentru vizualizări
   get totalRevenue(): number {
     return this.stats?.reservations.totalRevenue || 0;
   }
@@ -81,8 +79,6 @@ export class DashboardComponent implements OnInit {
   get upcomingEvents(): number {
     return this.stats?.events.upcomingEvents || 0;
   }
-
-  // Calculează venitul maxim zilnic pentru a scala bara graficului
   getMaxDailyRevenue(): number {
     if (!this.stats?.reservations.dailyRevenue || this.stats.reservations.dailyRevenue.length === 0) {
       return 1;

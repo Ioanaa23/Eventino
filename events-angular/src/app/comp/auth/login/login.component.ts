@@ -30,13 +30,9 @@ export class LoginComponent {
     this.auth.login({ email, password }).subscribe({
       next: (response) => {
         console.log('Login success:', response);
-
-        // User data is already in the response
         if (response.success && response.data) {
           this.userId = response.data.user.id;
           localStorage.setItem('uid', String(this.userId));
-
-          // Check if user has ADMIN role using the new method
           if (this.auth.isAdmin()) {
             console.log("User is ADMIN - redirecting to admin panel");
             this.router.navigate(['/admin-panel']);
@@ -53,6 +49,4 @@ export class LoginComponent {
       }
     });
   }
-
-
 }

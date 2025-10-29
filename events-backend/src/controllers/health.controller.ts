@@ -5,10 +5,6 @@ import { config } from '../config/env';
 import logger from '../config/logger';
 
 const prisma = new PrismaClient();
-
-/**
- * Basic health check
- */
 export const basicHealthCheck = (_req: Request, res: Response): void => {
   res.status(200).json({
     success: true,
@@ -17,15 +13,9 @@ export const basicHealthCheck = (_req: Request, res: Response): void => {
     environment: config.env,
   });
 };
-
-/**
- * Detailed health check with DB and Redis connectivity
- */
 export const detailedHealthCheck = async (_req: Request, res: Response): Promise<void> => {
   const startTime = Date.now();
   const checks: Record<string, { status: 'healthy' | 'unhealthy'; message?: string; duration?: number }> = {};
-
-  // Check Database
   try {
     const dbStart = Date.now();
     await prisma.$queryRaw`SELECT 1`;
@@ -43,8 +33,6 @@ export const detailedHealthCheck = async (_req: Request, res: Response): Promise
       message: error instanceof Error ? error.message : 'Database connection failed',
     };
   }
-
-  // Check Redis
   if (config.redis.enabled) {
     try {
       const redisStart = Date.now();
@@ -69,8 +57,6 @@ export const detailedHealthCheck = async (_req: Request, res: Response): Promise
       message: 'Redis disabled',
     };
   }
-
-  // Calculate overall health
   const allHealthy = Object.values(checks).every((check) => check.status === 'healthy');
   const totalDuration = Date.now() - startTime;
 
@@ -95,13 +81,9 @@ export const detailedHealthCheck = async (_req: Request, res: Response): Promise
     },
   });
 };
-
-/**
- * Readiness probe (for Kubernetes/Docker)
- */
 export const readinessCheck = async (_req: Request, res: Response): Promise<void> => {
   try {
-    // Check if database is ready
+    
     await prisma.$queryRaw`SELECT 1`;
     
     res.status(200).json({
@@ -119,12 +101,8 @@ export const readinessCheck = async (_req: Request, res: Response): Promise<void
     });
   }
 };
-
-/**
- * Liveness probe (for Kubernetes/Docker)
- */
 export const livenessCheck = (_req: Request, res: Response): void => {
-  // Simple check - if we can respond, we're alive
+  
   res.status(200).json({
     success: true,
     message: 'Service is alive',
@@ -139,10 +117,3 @@ export default {
   readinessCheck,
   livenessCheck,
 };
-
-
-
-
-
-
-

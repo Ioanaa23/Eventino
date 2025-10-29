@@ -1,4 +1,4 @@
-/// <reference types="node" />
+
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -9,7 +9,7 @@ async function importNewEvents() {
   console.log('====================================\n');
 
   try {
-    // Event 1: RICKY MARTIN LIVE
+    
     console.log('📅 Adăugare: RICKY MARTIN LIVE...');
     const event1 = await prisma.event.create({
       data: {
@@ -35,7 +35,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 2: B.U.G. Mafia
+    
     console.log('📅 Adăugare: B.U.G. Mafia - 30 de ani de Hip-Hop Românesc...');
     const event2 = await prisma.event.create({
       data: {
@@ -61,7 +61,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 3: SMILEY
+    
     console.log('📅 Adăugare: SMILEY @ SALA PALATULUI - "ARMONIE"...');
     const event3 = await prisma.event.create({
       data: {
@@ -87,7 +87,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 4: IRON MAIDEN
+    
     console.log('📅 Adăugare: IRON MAIDEN - Run For Your Lives World Tour...');
     const event4 = await prisma.event.create({
       data: {
@@ -113,7 +113,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 5: BEACH, PLEASE!
+    
     console.log('📅 Adăugare: BEACH, PLEASE! Festival 2026...');
     const event5 = await prisma.event.create({
       data: {
@@ -139,7 +139,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 6: 3 Sud Est
+    
     console.log('📅 Adăugare: Concert 3 Sud Est @ Hard Rock Cafe...');
     const event6 = await prisma.event.create({
       data: {
@@ -165,7 +165,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 7: Mihai Bobonete
+    
     console.log('📅 Adăugare: Stand up comedy cu Mihai Bobonete - Metamorfoză...');
     const event7 = await prisma.event.create({
       data: {
@@ -191,7 +191,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 8: Paraziții
+    
     console.log('📅 Adăugare: Paraziții - Turneu Național 2026...');
     const event8 = await prisma.event.create({
       data: {
@@ -217,7 +217,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 9: Bitza
+    
     console.log('📅 Adăugare: Turneu Bitza - 20 de ani de la "Sinuciderea unui înger"...');
     const event9 = await prisma.event.create({
       data: {
@@ -243,7 +243,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 10: Garden of Lights
+    
     console.log('📅 Adăugare: Garden of Lights - Small World...');
     const event10 = await prisma.event.create({
       data: {
@@ -269,7 +269,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 11: Untold Festival
+    
     console.log('📅 Adăugare: Untold Festival 2026 - 4 Days Pass...');
     const event11 = await prisma.event.create({
       data: {
@@ -295,7 +295,7 @@ async function importNewEvents() {
       ],
     });
 
-    // Event 12: Imagine Dragons
+    
     console.log('📅 Adăugare: Imagine Dragons – LOOM World Tour...');
     const event12 = await prisma.event.create({
       data: {
@@ -342,7 +342,7 @@ async function importNewEvents() {
   }
 }
 
-// Run the import
+
 importNewEvents()
   .then(() => {
     console.log('✨ Process finalizat cu succes!');

@@ -27,14 +27,12 @@ export class UserDashboardComponent implements OnInit {
   }
 
   loadUserData(): void {
-    // Try to get user from observable
+    
     this.authService.user$().subscribe(user => {
       if (user) {
-        this.userName = user.email.split('@')[0]; // Use email prefix as name
+        this.userName = user.email.split('@')[0]; 
       }
     });
-
-    // If not available, fetch from backend
     if (!this.userName) {
       this.authService.getCurrentUser().subscribe({
         next: (user) => {
@@ -52,9 +50,9 @@ export class UserDashboardComponent implements OnInit {
     this.loading = true;
     this.eventService.getAllEvents().subscribe({
       next: (data) => {
-        // Sort all events: valid first, expired last
+        
         const sortedEvents = this.sortEventsByValidity(data);
-        // Limit to 6 for dashboard preview
+        
         this.upcomingEvents = sortedEvents.slice(0, 6);
         this.loading = false;
       },
@@ -64,27 +62,15 @@ export class UserDashboardComponent implements OnInit {
       }
     });
   }
-
-  /**
-   * Sort events: valid events first, expired events last
-   */
   sortEventsByValidity(events: Event[]): Event[] {
     return events.sort((a, b) => {
       const isAExpired = this.isEventExpired(a);
       const isBExpired = this.isEventExpired(b);
-      
-      // If one is expired and the other isn't, put the valid one first
       if (isAExpired && !isBExpired) return 1;
       if (!isAExpired && isBExpired) return -1;
-      
-      // If both have the same status, sort by date (ascending)
       return new Date(a.date).getTime() - new Date(b.date).getTime();
     });
   }
-
-  /**
-   * Check if event has expired
-   */
   isEventExpired(event: Event): boolean {
     const eventDate = new Date(event.date);
     const now = new Date();

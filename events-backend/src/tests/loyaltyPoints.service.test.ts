@@ -1,7 +1,5 @@
 import { LoyaltyPointsService } from '../services/loyaltyPoints.service';
 import { PrismaClient } from '@prisma/client';
-
-// Mock Prisma Client
 const mockPrisma = {
   ticketReservation: {
     aggregate: jest.fn(),
@@ -199,20 +197,14 @@ describe('LoyaltyPointsService', () => {
   describe('getPointsSummary', () => {
     it('should return complete summary with all data', async () => {
       const userId = 1;
-
-      // Mock aggregations
       (mockPrisma.ticketReservation.aggregate as jest.Mock).mockResolvedValue({
         _sum: { loyaltyPointsGranted: 50 },
       });
       (mockPrisma.paidReservation.aggregate as jest.Mock).mockResolvedValue({
         _sum: { loyaltyPointsGranted: 150 },
       });
-
-      // Mock counts
       (mockPrisma.ticketReservation.count as jest.Mock).mockResolvedValue(3);
       (mockPrisma.paidReservation.count as jest.Mock).mockResolvedValue(5);
-
-      // Mock history
       (mockPrisma.ticketReservation.findMany as jest.Mock).mockResolvedValue([]);
       (mockPrisma.paidReservation.findMany as jest.Mock).mockResolvedValue([]);
 
@@ -384,4 +376,3 @@ describe('LoyaltyPointsService', () => {
     });
   });
 });
-

@@ -1,7 +1,5 @@
 import { AdminService } from '../services/admin.service';
 import { PrismaClient } from '@prisma/client';
-
-// Mock Prisma Client
 const mockPrisma = {
   user: {
     count: jest.fn(),
@@ -39,19 +37,19 @@ describe('AdminService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    // Create a new instance with mocked prisma
+    
     adminService = new AdminService();
-    // Replace the internal prisma instance
+    
     (adminService as any).prisma = mockPrisma;
   });
 
   describe('getUserStats', () => {
     it('should return user statistics', async () => {
       (mockPrisma.user.count as jest.Mock)
-        .mockResolvedValueOnce(100) // totalUsers
-        .mockResolvedValueOnce(15)  // newUsersThisMonth
-        .mockResolvedValueOnce(45)  // activeUsers
-        .mockResolvedValueOnce(5);  // adminCount
+        .mockResolvedValueOnce(100) 
+        .mockResolvedValueOnce(15)  
+        .mockResolvedValueOnce(45)  
+        .mockResolvedValueOnce(5);  
 
       const result = await adminService.getUserStats();
 
@@ -87,9 +85,9 @@ describe('AdminService', () => {
   describe('getEventStats', () => {
     it('should return event statistics', async () => {
       (mockPrisma.event.count as jest.Mock)
-        .mockResolvedValueOnce(50)  // totalEvents
-        .mockResolvedValueOnce(30)  // upcomingEvents
-        .mockResolvedValueOnce(20); // pastEvents
+        .mockResolvedValueOnce(50)  
+        .mockResolvedValueOnce(30)  
+        .mockResolvedValueOnce(20); 
 
       (mockPrisma.event.groupBy as jest.Mock).mockResolvedValue([
         { category: 'Concert', _count: { category: 25 } },
@@ -181,14 +179,12 @@ describe('AdminService', () => {
 
   describe('getDashboardStats', () => {
     it('should return combined dashboard statistics', async () => {
-      // Mock all necessary calls for getUserStats
+      
       (mockPrisma.user.count as jest.Mock)
         .mockResolvedValueOnce(100)
         .mockResolvedValueOnce(15)
         .mockResolvedValueOnce(45)
         .mockResolvedValueOnce(5);
-
-      // Mock for getEventStats
       (mockPrisma.event.count as jest.Mock)
         .mockResolvedValueOnce(50)
         .mockResolvedValueOnce(30)
@@ -196,8 +192,6 @@ describe('AdminService', () => {
 
       (mockPrisma.event.groupBy as jest.Mock).mockResolvedValue([]);
       (mockPrisma.event.findMany as jest.Mock).mockResolvedValue([]);
-
-      // Mock for getReservationStats
       (mockPrisma.ticketReservation.count as jest.Mock).mockResolvedValue(50);
       (mockPrisma.paidReservation.count as jest.Mock).mockResolvedValue(100);
       (mockPrisma.paidReservation.aggregate as jest.Mock)
@@ -374,8 +368,3 @@ describe('AdminService', () => {
     });
   });
 });
-
-
-
-
-

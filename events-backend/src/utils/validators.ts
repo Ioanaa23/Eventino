@@ -1,7 +1,4 @@
 import Joi from 'joi';
-
-// Common validation schemas
-
 export const idParamSchema = Joi.object({
   id: Joi.number().integer().positive().required(),
 });
@@ -30,15 +27,6 @@ export const dateRangeSchema = Joi.object({
   dateFrom: Joi.date().iso().optional(),
   dateTo: Joi.date().iso().min(Joi.ref('dateFrom')).optional(),
 });
-
-// ===================================
-// Authentication Validation Schemas
-// ===================================
-
-/**
- * Login validation schema
- * Validates email and password for user login
- */
 export const loginSchema = Joi.object({
   email: Joi.string()
     .email({ minDomainSegments: 2, tlds: { allow: false } })
@@ -60,11 +48,6 @@ export const loginSchema = Joi.object({
       'string.empty': 'Password cannot be empty',
     }),
 });
-
-/**
- * Register validation schema
- * Validates email, password, and password confirmation for new user registration
- */
 export const registerSchema = Joi.object({
   email: Joi.string()
     .email({ minDomainSegments: 2, tlds: { allow: false } })
@@ -100,10 +83,6 @@ export const registerSchema = Joi.object({
       'any.required': 'Password confirmation is required',
     }),
 });
-
-/**
- * Email update validation schema
- */
 export const updateEmailSchema = Joi.object({
   email: Joi.string()
     .email({ minDomainSegments: 2, tlds: { allow: false } })
@@ -115,10 +94,6 @@ export const updateEmailSchema = Joi.object({
       'any.required': 'Email is required',
     }),
 });
-
-/**
- * Password update validation schema
- */
 export const updatePasswordSchema = Joi.object({
   currentPassword: Joi.string()
     .required()
@@ -147,23 +122,11 @@ export const updatePasswordSchema = Joi.object({
       'any.required': 'Password confirmation is required',
     }),
 });
-
-/**
- * Sanitize user input to prevent XSS attacks
- * @param input - The input string to sanitize
- * @returns Sanitized string
- */
 export const sanitizeInput = (input: string): string => {
   return input
-    .replace(/[<>]/g, '') // Remove < and >
+    .replace(/[<>]/g, '') 
     .trim();
 };
-
-/**
- * Validate and sanitize email
- * @param email - The email to validate and sanitize
- * @returns Sanitized and validated email or throws error
- */
 export const validateAndSanitizeEmail = (email: string): string => {
   const sanitized = sanitizeInput(email.toLowerCase().trim());
   const { error } = Joi.string()
@@ -176,12 +139,6 @@ export const validateAndSanitizeEmail = (email: string): string => {
   
   return sanitized;
 };
-
-/**
- * Check password strength
- * @param password - The password to check
- * @returns Password strength score (0-4)
- */
 export const checkPasswordStrength = (password: string): number => {
   let strength = 0;
   
@@ -193,14 +150,6 @@ export const checkPasswordStrength = (password: string): number => {
   
   return Math.min(strength, 4);
 };
-
-// ===================================
-// Event Validation Schemas
-// ===================================
-
-/**
- * Ticket type validation schema (for nested creation)
- */
 export const ticketTypeSchema = Joi.object({
   name: Joi.string()
     .trim()
@@ -234,11 +183,6 @@ export const ticketTypeSchema = Joi.object({
       'any.required': 'Available quantity is required',
     }),
 });
-
-/**
- * Create event validation schema
- * Validates all required and optional fields for event creation
- */
 export const createEventSchema = Joi.object({
   title: Joi.string()
     .trim()
@@ -358,11 +302,6 @@ export const createEventSchema = Joi.object({
       'array.base': 'Ticket types must be an array',
     }),
 });
-
-/**
- * Update event validation schema
- * All fields are optional for updates
- */
 export const updateEventSchema = Joi.object({
   title: Joi.string()
     .trim()
@@ -468,11 +407,6 @@ export const updateEventSchema = Joi.object({
 }).min(1).messages({
   'object.min': 'At least one field must be provided for update',
 });
-
-/**
- * Event filter validation schema
- * Validates query parameters for filtering events
- */
 export const eventFilterSchema = Joi.object({
   category: Joi.string()
     .trim()
@@ -548,10 +482,6 @@ export const eventFilterSchema = Joi.object({
       'any.only': 'sortOrder must be either "asc" or "desc"',
     }),
 });
-
-/**
- * Create seat validation schema
- */
 export const createSeatSchema = Joi.object({
   label: Joi.string()
     .trim()
@@ -604,10 +534,6 @@ export const createSeatSchema = Joi.object({
       'string.max': 'Section must not exceed 100 characters',
     }),
 });
-
-/**
- * Event ID parameter validation
- */
 export const eventIdSchema = Joi.object({
   id: Joi.number()
     .integer()
@@ -620,21 +546,7 @@ export const eventIdSchema = Joi.object({
       'any.required': 'Event ID is required',
     }),
 });
-
-// ===================================
-// Ticket Type Validation Schemas
-// ===================================
-
-/**
- * Create ticket type validation schema
- * Reuses the existing ticketTypeSchema
- */
 export const createTicketTypeSchema = ticketTypeSchema;
-
-/**
- * Update ticket type validation schema
- * All fields are optional for updates
- */
 export const updateTicketTypeSchema = Joi.object({
   name: Joi.string()
     .trim()
@@ -664,15 +576,6 @@ export const updateTicketTypeSchema = Joi.object({
       'number.integer': 'Available quantity must be an integer',
     }),
 });
-
-// ===================================
-// Seat Validation Schemas
-// ===================================
-
-/**
- * Update seat validation schema
- * All fields are optional for updates
- */
 export const updateSeatSchema = Joi.object({
   label: Joi.string()
     .trim()
@@ -726,11 +629,6 @@ export const updateSeatSchema = Joi.object({
       'boolean.base': 'isReserved must be a boolean value',
     }),
 });
-
-/**
- * Bulk seats creation validation schema
- * Validates an array of seat creation requests
- */
 export const bulkSeatsSchema = Joi.object({
   seats: Joi.array()
     .items(createSeatSchema)
@@ -743,14 +641,6 @@ export const bulkSeatsSchema = Joi.object({
       'any.required': 'Seats array is required',
     }),
 });
-
-// ===================================
-// Parameter Validation Schemas
-// ===================================
-
-/**
- * Ticket type ID parameter validation
- */
 export const ticketTypeIdSchema = Joi.object({
   eventId: Joi.number()
     .integer()
@@ -773,10 +663,6 @@ export const ticketTypeIdSchema = Joi.object({
       'any.required': 'Ticket type ID is required',
     }),
 });
-
-/**
- * Seat ID parameter validation
- */
 export const seatIdSchema = Joi.object({
   eventId: Joi.number()
     .integer()
@@ -799,14 +685,6 @@ export const seatIdSchema = Joi.object({
       'any.required': 'Seat ID is required',
     }),
 });
-
-// ===================================
-// Reservation Validation Schemas
-// ===================================
-
-/**
- * Create ticket reservation validation schema
- */
 export const createReservationSchema = Joi.object({
   userId: Joi.number()
     .integer()
@@ -849,10 +727,6 @@ export const createReservationSchema = Joi.object({
       'any.required': 'Ticket type ID is required',
     }),
 });
-
-/**
- * Create paid reservation validation schema
- */
 export const createPaidReservationSchema = Joi.object({
   userId: Joi.number()
     .integer()
@@ -910,10 +784,6 @@ export const createPaidReservationSchema = Joi.object({
       'any.required': 'Amount is required',
     }),
 });
-
-/**
- * Update paid reservation validation schema
- */
 export const updatePaidReservationSchema = Joi.object({
   isPaid: Joi.boolean()
     .optional()
@@ -944,10 +814,6 @@ export const updatePaidReservationSchema = Joi.object({
       'number.min': 'Loyalty points must be at least 0',
     }),
 });
-
-/**
- * Reservation ID parameter validation
- */
 export const reservationIdSchema = Joi.object({
   id: Joi.number()
     .integer()
@@ -960,5 +826,3 @@ export const reservationIdSchema = Joi.object({
       'any.required': 'Reservation ID is required',
     }),
 });
-
-

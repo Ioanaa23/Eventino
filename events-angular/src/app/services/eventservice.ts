@@ -35,8 +35,6 @@ export interface Event {
   ticketTypes: TicketType[];
   seats: Seat[];
 }
-
-// Backend response interfaces
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -74,8 +72,6 @@ export class EventService {
   deleteEvent(id: number): Observable<any> {
     return this.http.delete<ApiResponse<any>>(`${this.API}/${id}`);
   }
-
-
   filterEvents(params: {
     category?: string;
     location?: string;

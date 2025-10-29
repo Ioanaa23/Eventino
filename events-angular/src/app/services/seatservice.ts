@@ -35,7 +35,7 @@ export class SeatService {
     return this.http.get<SeatsResponse>(`${this.apiUrl}/${eventId}/seats`).pipe(
       map(response => response.data.map(seat => ({
         ...seat,
-        reserved: seat.isReserved // Map isReserved to reserved for compatibility
+        reserved: seat.isReserved 
       })))
     );
   }

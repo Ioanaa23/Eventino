@@ -4,22 +4,22 @@
   <div class="users-container">
     <h1 class="page-title">👥 Gestionare Utilizatori - <span>Eventino</span></h1>
 
-    <!-- Loading State -->
+    
     <div *ngIf="loading" class="loading-container">
       <div class="spinner"></div>
       <p>Se încarcă utilizatorii...</p>
     </div>
 
-    <!-- Error State -->
+    
     <div *ngIf="error && !loading" class="error-container">
       <p class="error-message">❌ {{ error }}</p>
       <button (click)="loadUsers()" class="btn-retry">Încearcă din nou</button>
     </div>
 
-    <!-- Users Content -->
+    
     <div *ngIf="!loading && !error" class="users-content">
       
-      <!-- Stats Summary with Add Button -->
+      
       <div class="stats-summary">
         <div class="stat-item">
           <span class="stat-label">Total utilizatori:</span>
@@ -34,7 +34,7 @@
         </button>
       </div>
 
-      <!-- Users Table -->
+      
       <div class="table-container">
         <table class="users-table">
           <thead>
@@ -80,13 +80,13 @@
           </tbody>
         </table>
 
-        <!-- No Users -->
+        
         <p *ngIf="users.length === 0" class="no-data">
           Nu există utilizatori înregistrați.
         </p>
       </div>
 
-      <!-- Pagination -->
+      
       <div class="pagination" *ngIf="totalPages > 1">
         <button 
           (click)="previousPage()" 
@@ -118,7 +118,7 @@
   </div>
 </div>
 
-<!-- Edit Role Modal -->
+
 <div class="modal-overlay" *ngIf="showRoleModal" (click)="closeRoleModal()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <h2>Editează rolurile utilizatorului</h2>
@@ -158,7 +158,7 @@
   </div>
 </div>
 
-<!-- Create User Modal -->
+
 <div class="modal-overlay" *ngIf="showCreateModal" (click)="closeCreateModal()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <h2>➕ Adaugă utilizator nou</h2>
@@ -215,7 +215,7 @@
   </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
+
 <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
   <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
     <h2>⚠️ Confirmare ștergere</h2>

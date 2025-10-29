@@ -17,11 +17,11 @@ export class PaidReservationsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Use new backend API endpoint
+    
     this.paidService.getMyPaidReservations().subscribe({
       next: (reservations: PaidReservation[]) => {
         this.paidReservations = reservations;
-        // Extract unique events from paid reservations
+        
         this.events = reservations
           .filter((r): r is PaidReservation & { event: any } => !!r.event)
           .map(r => ({
@@ -46,4 +46,3 @@ export class PaidReservationsComponent implements OnInit {
     });
   }
 }
-

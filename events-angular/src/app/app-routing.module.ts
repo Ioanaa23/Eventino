@@ -15,17 +15,14 @@ import {EditEventComponent} from "./comp/edit-event/edit-event.component";
 import {PaymentSuccessComponent} from "./comp/payment-success/payment-success.component";
 import {AdminUsersComponent} from "./comp/admin-users/admin-users.component";
 import {UserDashboardComponent} from "./comp/user-dashboard/user-dashboard.component";
-
-
-
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'user-dashboard', component: UserDashboardComponent }, // User Dashboard
-  { path: 'events-dashboard', component: UserDashboardComponent }, // Kept for backward compatibility
-  { path: 'dashboard', component: DashboardComponent }, // Admin Dashboard
-  { path: 'admin/dashboard', component: DashboardComponent }, // Admin Dashboard (alternative route)
-  { path: 'admin/users', component: AdminUsersComponent }, // User Management
+  { path: 'user-dashboard', component: UserDashboardComponent }, 
+  { path: 'events-dashboard', component: UserDashboardComponent }, 
+  { path: 'dashboard', component: DashboardComponent }, 
+  { path: 'admin/dashboard', component: DashboardComponent }, 
+  { path: 'admin/users', component: AdminUsersComponent }, 
   { path: 'landing-page', component: LandingPageComponent },
   { path: 'event/:id', component: EventDetailsComponent },
   { path: 'my-reservations', component: MyTicketsComponent },
@@ -39,11 +36,6 @@ const routes: Routes = [
 
   { path: '**', redirectTo: 'landing-page' }
 ];
-
-
-
-
-
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule]

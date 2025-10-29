@@ -1,7 +1,5 @@
 import Redis from 'ioredis';
 import logger from './logger';
-
-// Redis connection configuration
 const redisConfig = {
   host: process.env.REDIS_HOST || 'localhost',
   port: parseInt(process.env.REDIS_PORT || '6379', 10),
@@ -12,11 +10,7 @@ const redisConfig = {
   },
   maxRetriesPerRequest: 3,
 };
-
-// Create Redis client
 const redis = new Redis(redisConfig);
-
-// Connection event handlers
 redis.on('connect', () => {
   logger.info('Redis client connected successfully');
 });
@@ -36,10 +30,6 @@ redis.on('close', () => {
 redis.on('reconnecting', () => {
   logger.info('Redis client reconnecting...');
 });
-
-/**
- * Check if Redis is connected and ready
- */
 export const isRedisConnected = async (): Promise<boolean> => {
   try {
     const result = await redis.ping();
@@ -49,10 +39,6 @@ export const isRedisConnected = async (): Promise<boolean> => {
     return false;
   }
 };
-
-/**
- * Close Redis connection gracefully
- */
 export const closeRedis = async (): Promise<void> => {
   try {
     await redis.quit();
@@ -61,14 +47,8 @@ export const closeRedis = async (): Promise<void> => {
     logger.error('Error closing Redis connection:', error);
   }
 };
-
-/**
- * Cache helper functions
- */
 export const cache = {
-  /**
-   * Get value from cache
-   */
+  
   get: async <T>(key: string): Promise<T | null> => {
     try {
       const value = await redis.get(key);
@@ -79,10 +59,6 @@ export const cache = {
       return null;
     }
   },
-
-  /**
-   * Set value in cache with optional TTL (in seconds)
-   */
   set: async (key: string, value: unknown, ttl?: number): Promise<boolean> => {
     try {
       const serialized = JSON.stringify(value);
@@ -97,10 +73,6 @@ export const cache = {
       return false;
     }
   },
-
-  /**
-   * Delete value from cache
-   */
   del: async (key: string): Promise<boolean> => {
     try {
       await redis.del(key);
@@ -110,10 +82,6 @@ export const cache = {
       return false;
     }
   },
-
-  /**
-   * Delete all keys matching a pattern
-   */
   delPattern: async (pattern: string): Promise<number> => {
     try {
       const keys = await redis.keys(pattern);
@@ -125,10 +93,6 @@ export const cache = {
       return 0;
     }
   },
-
-  /**
-   * Check if key exists in cache
-   */
   exists: async (key: string): Promise<boolean> => {
     try {
       const result = await redis.exists(key);
@@ -138,10 +102,6 @@ export const cache = {
       return false;
     }
   },
-
-  /**
-   * Get remaining TTL for a key (in seconds)
-   */
   ttl: async (key: string): Promise<number> => {
     try {
       return await redis.ttl(key);
@@ -150,10 +110,6 @@ export const cache = {
       return -1;
     }
   },
-
-  /**
-   * Increment a counter
-   */
   incr: async (key: string): Promise<number> => {
     try {
       return await redis.incr(key);
@@ -162,10 +118,6 @@ export const cache = {
       return 0;
     }
   },
-
-  /**
-   * Flush all cache
-   */
   flush: async (): Promise<boolean> => {
     try {
       await redis.flushall();
@@ -179,10 +131,3 @@ export const cache = {
 };
 
 export default redis;
-
-
-
-
-
-
-

@@ -4,22 +4,22 @@
   <div class="wishlist-wrapper">
     <h1 class="title">💙 Evenimentele mele salvate</h1>
 
-    <!-- Loading state -->
+    
     <div *ngIf="loading" class="empty">
       Se încarcă wishlist-ul...
     </div>
 
-    <!-- Error state -->
+    
     <div *ngIf="error && !loading" class="empty" style="color: red;">
       {{ error }}
     </div>
 
-    <!-- Empty state -->
+    
     <div *ngIf="!events.length && !loading && !error" class="empty">
       Nu ai adăugat încă evenimente în wishlist.
     </div>
 
-    <!-- Events grid -->
+    
     <div class="event-grid" *ngIf="events.length && !loading">
       <div class="card" *ngFor="let e of events">
         <img [src]="e.imageUrl" alt="event image" />

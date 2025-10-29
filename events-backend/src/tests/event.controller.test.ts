@@ -15,7 +15,7 @@ describe('Event Controller Integration Tests', () => {
   const testPassword = 'Test123!';
 
   beforeAll(async () => {
-    // Create admin user
+    
     const adminUser = await prisma.user.create({
       data: {
         email: adminEmail,
@@ -24,8 +24,6 @@ describe('Event Controller Integration Tests', () => {
       },
     });
     adminUserId = adminUser.id;
-
-    // Create regular user
     await prisma.user.create({
       data: {
         email: userEmail,
@@ -33,14 +31,10 @@ describe('Event Controller Integration Tests', () => {
         roles: [Role.USER],
       },
     });
-
-    // Login as admin
     const adminLoginRes = await request(app)
       .post('/api/auth/login')
       .send({ email: adminEmail, password: testPassword });
     adminToken = adminLoginRes.body.data.token;
-
-    // Login as user
     const userLoginRes = await request(app)
       .post('/api/auth/login')
       .send({ email: userEmail, password: testPassword });
@@ -48,7 +42,7 @@ describe('Event Controller Integration Tests', () => {
   });
 
   afterAll(async () => {
-    // Clean up test data
+    
     await prisma.event.deleteMany({
       where: { title: { contains: 'Test Event' } },
     });
@@ -59,11 +53,6 @@ describe('Event Controller Integration Tests', () => {
     });
     await prisma.$disconnect();
   });
-
-  // ===================================
-  // Public Endpoints Tests
-  // ===================================
-
   describe('GET /api/events', () => {
     it('should return empty array when no events exist', async () => {
       const res = await request(app).get('/api/events');
@@ -91,11 +80,6 @@ describe('Event Controller Integration Tests', () => {
       expect(res.body.success).toBe(true);
     });
   });
-
-  // ===================================
-  // Admin Endpoints Tests
-  // ===================================
-
   describe('POST /api/events', () => {
     it('should create event with admin token', async () => {
       const eventData = {
@@ -170,7 +154,7 @@ describe('Event Controller Integration Tests', () => {
 
     it('should validate required fields', async () => {
       const invalidEvent = {
-        title: 'AB', // Too short
+        title: 'AB', 
         artist: 'Test',
       };
 
@@ -282,11 +266,6 @@ describe('Event Controller Integration Tests', () => {
       expect(res.body.success).toBe(false);
     });
   });
-
-  // ===================================
-  // Additional Endpoints Tests
-  // ===================================
-
   describe('GET /api/events/search', () => {
     it('should search events by query', async () => {
       const res = await request(app).get('/api/events/search?q=test');
@@ -324,10 +303,3 @@ describe('Event Controller Integration Tests', () => {
     });
   });
 });
-
-
-
-
-
-
-

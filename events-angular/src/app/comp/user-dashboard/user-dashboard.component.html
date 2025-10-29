@@ -4,7 +4,7 @@
   <div class="content-wrapper">
     <h1 class="title">🎉 Bine ai venit, {{ userName }}!</h1>
 
-    <!-- Quick Stats -->
+    
     <div class="quick-stats">
       <a routerLink="/my-reservations" class="stat-card">
         <div class="stat-icon">🎫</div>
@@ -27,19 +27,19 @@
       </a>
     </div>
 
-    <!-- Section Header -->
+    
     <div class="section-header">
       <h2 class="subtitle">🌟 Evenimente viitoare</h2>
       <a routerLink="/events" class="view-all-link">Vezi toate →</a>
     </div>
 
-    <!-- Loading State -->
+    
     <div *ngIf="loading" class="loading-container">
       <div class="spinner"></div>
       <p>Se încarcă evenimentele...</p>
     </div>
 
-    <!-- Events Grid -->
+    
     <div *ngIf="!loading" class="event-grid">
       <div class="card" *ngFor="let event of upcomingEvents" [class.expired-card]="isEventExpired(event)">
         <div class="card-image-wrapper">
@@ -58,7 +58,7 @@
         </div>
       </div>
 
-      <!-- No events message -->
+      
       <div *ngIf="upcomingEvents.length === 0" class="no-events">
         <p>Nu există evenimente momentan.</p>
         <a routerLink="/events" class="details">Explorează toate evenimentele</a>

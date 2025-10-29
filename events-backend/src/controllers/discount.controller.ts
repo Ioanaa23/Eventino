@@ -1,11 +1,6 @@
 import { Request, Response } from 'express';
 import { discountService } from '../services/discount.service';
 import logger from '../config/logger';
-
-/**
- * Get all discount codes with availability status
- * @route GET /api/discounts
- */
 export const getAllDiscounts = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -34,11 +29,6 @@ export const getAllDiscounts = async (req: Request, res: Response): Promise<void
     return;
   }
 };
-
-/**
- * Get only unlocked (available) discount codes
- * @route GET /api/discounts/available
- */
 export const getUnlockedDiscounts = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -67,11 +57,6 @@ export const getUnlockedDiscounts = async (req: Request, res: Response): Promise
     return;
   }
 };
-
-/**
- * Validate a discount code
- * @route POST /api/discounts/validate
- */
 export const validateDiscount = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -111,11 +96,6 @@ export const validateDiscount = async (req: Request, res: Response): Promise<voi
     return;
   }
 };
-
-/**
- * Get best available discount
- * @route GET /api/discounts/best
- */
 export const getBestDiscount = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -144,4 +124,3 @@ export const getBestDiscount = async (req: Request, res: Response): Promise<void
     return;
   }
 };
-

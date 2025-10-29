@@ -25,7 +25,7 @@
     </li>
     <li><a routerLink="/wishlist"><i class="icon">🤍</i><span *ngIf="!isClosed">Wishlist</span></a></li>
     
-    <!-- Admin Section (visible only for admins) -->
+    
     <li class="divider" *ngIf="isAdmin() && !isClosed"><span>⚡ ADMIN</span></li>
     <li *ngIf="isAdmin()">
       <a routerLink="/dashboard" class="admin-link">

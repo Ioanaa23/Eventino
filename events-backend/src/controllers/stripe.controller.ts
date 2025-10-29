@@ -3,18 +3,10 @@ import { stripeService } from '../services/stripe.service';
 import { paidReservationService } from '../services/paidReservation.service';
 import logger from '../config/logger';
 import Stripe from 'stripe';
-
-/**
- * @route   POST /api/stripe/create-checkout-session
- * @desc    Create a Stripe checkout session for event ticket purchase
- * @access  Private (Authenticated users)
- */
 export const createCheckoutSession = async (req: Request, res: Response): Promise<void> => {
   try {
     const { eventId, ticketTypeId, seatId, discountCode, successUrl, cancelUrl } = req.body;
     const userId = req.user?.id;
-
-    // Validate required fields
     if (!userId) {
       res.status(401).json({
         success: false,
@@ -38,8 +30,6 @@ export const createCheckoutSession = async (req: Request, res: Response): Promis
       seatId,
       discountCode: discountCode || null,
     });
-
-    // Create Stripe checkout session
     const session = await stripeService.createCheckoutSession({
       userId,
       eventId: parseInt(eventId),
@@ -66,12 +56,6 @@ export const createCheckoutSession = async (req: Request, res: Response): Promis
     });
   }
 };
-
-/**
- * @route   GET /api/stripe/session/:sessionId
- * @desc    Get Stripe checkout session details
- * @access  Private (Authenticated users)
- */
 export const getSessionDetails = async (req: Request, res: Response): Promise<void> => {
   try {
     const { sessionId } = req.params;
@@ -86,11 +70,7 @@ export const getSessionDetails = async (req: Request, res: Response): Promise<vo
     }
 
     logger.info('Retrieving session details', { sessionId, userId });
-
-    // Retrieve session from Stripe
     const session = await stripeService.retrieveSession(sessionId);
-
-    // Verify session belongs to requesting user
     const sessionUserId = session.metadata?.userId;
     if (sessionUserId && parseInt(sessionUserId) !== userId) {
       res.status(403).json({
@@ -99,8 +79,6 @@ export const getSessionDetails = async (req: Request, res: Response): Promise<vo
       });
       return;
     }
-
-    // If payment is successful and no reservation exists, create it automatically
     if (session.payment_status === 'paid') {
       logger.info('✅ Payment status is PAID, checking for existing reservation', { sessionId });
       
@@ -115,7 +93,7 @@ export const getSessionDetails = async (req: Request, res: Response): Promise<vo
         logger.info('🔄 No existing reservation found, creating new paid reservation', { sessionId });
         
         try {
-          // Process successful payment (same logic as webhook)
+          
           logger.info('Calling handleSuccessfulPayment...', { 
             sessionId,
             metadata: session.metadata,
@@ -132,7 +110,7 @@ export const getSessionDetails = async (req: Request, res: Response): Promise<vo
             sessionId,
             metadata: session.metadata
           });
-          // Continue anyway - return session details
+          
         }
       }
     } else {
@@ -162,12 +140,6 @@ export const getSessionDetails = async (req: Request, res: Response): Promise<vo
     });
   }
 };
-
-/**
- * @route   GET /api/stripe/session/:sessionId/reservation
- * @desc    Get paid reservation for a Stripe session
- * @access  Private (Authenticated users)
- */
 export const getReservationBySession = async (req: Request, res: Response): Promise<void> => {
   try {
     const { sessionId } = req.params;
@@ -182,8 +154,6 @@ export const getReservationBySession = async (req: Request, res: Response): Prom
     }
 
     logger.info('Retrieving reservation by session', { sessionId, userId });
-
-    // Get paid reservation
     const reservation = await paidReservationService.getPaidReservationByStripeSessionId(sessionId);
 
     if (!reservation) {
@@ -193,8 +163,6 @@ export const getReservationBySession = async (req: Request, res: Response): Prom
       });
       return;
     }
-
-    // Verify reservation belongs to requesting user
     if (reservation.userId !== userId) {
       res.status(403).json({
         success: false,
@@ -216,12 +184,6 @@ export const getReservationBySession = async (req: Request, res: Response): Prom
     });
   }
 };
-
-/**
- * @route   POST /api/stripe/webhook
- * @desc    Handle Stripe webhook events
- * @access  Public (Stripe only - verified by signature)
- */
 export const handleWebhook = async (req: Request, res: Response): Promise<void> => {
   try {
     const signature = req.headers['stripe-signature'] as string;
@@ -234,22 +196,14 @@ export const handleWebhook = async (req: Request, res: Response): Promise<void> 
       });
       return;
     }
-
-    // Get raw body (must be raw, not parsed JSON)
     const rawBody = req.body;
 
     logger.info('Processing Stripe webhook', {
       hasSignature: !!signature,
       bodyType: typeof rawBody,
     });
-
-    // Construct and verify webhook event
     const event = stripeService.constructWebhookEvent(rawBody, signature);
-
-    // Process the webhook event
     await stripeService.processWebhookEvent(event);
-
-    // Respond to Stripe
     res.status(200).json({
       success: true,
       message: 'Webhook processed successfully',
@@ -257,8 +211,6 @@ export const handleWebhook = async (req: Request, res: Response): Promise<void> 
     });
   } catch (error: any) {
     logger.error('Webhook processing error:', error);
-    
-    // Return 400 for signature verification errors
     if (error.type === 'StripeSignatureVerificationError') {
       res.status(400).json({
         success: false,
@@ -266,28 +218,18 @@ export const handleWebhook = async (req: Request, res: Response): Promise<void> 
       });
       return;
     }
-
-    // Return 500 for other errors but still acknowledge receipt
     res.status(500).json({
       success: false,
       message: error.message || 'Webhook processing failed',
     });
   }
 };
-
-/**
- * @route   POST /api/stripe/refund/:sessionId
- * @desc    Create a refund for a paid reservation
- * @access  Private (Admin only)
- */
 export const createRefund = async (req: Request, res: Response): Promise<void> => {
   try {
     const { sessionId } = req.params;
     const { reason } = req.body;
 
     logger.info('Creating refund', { sessionId, reason });
-
-    // Get paid reservation
     const reservation = await paidReservationService.getPaidReservationByStripeSessionId(sessionId);
 
     if (!reservation) {
@@ -297,11 +239,7 @@ export const createRefund = async (req: Request, res: Response): Promise<void> =
       });
       return;
     }
-
-    // Create refund in Stripe
     const refund = await stripeService.createRefund(sessionId, reason);
-
-    // Delete the paid reservation (frees up seat/ticket)
     await paidReservationService.deletePaidReservation(reservation.id);
 
     res.status(200).json({
@@ -322,12 +260,6 @@ export const createRefund = async (req: Request, res: Response): Promise<void> =
     });
   }
 };
-
-/**
- * @route   GET /api/stripe/config
- * @desc    Get Stripe publishable key for frontend
- * @access  Public
- */
 export const getStripeConfig = async (_req: Request, res: Response): Promise<void> => {
   try {
     const { config } = await import('../config/env');
@@ -346,4 +278,3 @@ export const getStripeConfig = async (_req: Request, res: Response): Promise<voi
     });
   }
 };
-

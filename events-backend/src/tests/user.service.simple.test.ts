@@ -5,7 +5,7 @@ describe('UserService - Basic Tests', () => {
   let userService: UserService;
 
   beforeEach(() => {
-    // Create service with a mock Prisma client
+    
     const mockPrisma = {
       user: {
         findUnique: jest.fn(),
@@ -27,7 +27,7 @@ describe('UserService - Basic Tests', () => {
       expect(hash).toBeDefined();
       expect(hash).not.toBe(password);
       expect(hash.length).toBeGreaterThan(20);
-      expect(hash).toMatch(/^\$2[aby]\$/); // bcrypt hash format
+      expect(hash).toMatch(/^\$2[aby]\$/); 
     });
 
     it('should generate different hashes for the same password (bcrypt salt)', async () => {
@@ -143,8 +143,6 @@ describe('UserService - Basic Tests', () => {
     it('should create bcrypt hash with proper rounds', async () => {
       const password = 'Test123!';
       const hash = await userService.hashPassword(password);
-
-      // Bcrypt hash format: $2a$10$... (10 rounds)
       expect(hash).toMatch(/^\$2[aby]\$\d{2}\$/);
     });
 
@@ -157,7 +155,7 @@ describe('UserService - Basic Tests', () => {
     });
 
     it('should handle long passwords', async () => {
-      const longPassword = 'A1b2C3d4E5f6'.repeat(10); // 120 chars
+      const longPassword = 'A1b2C3d4E5f6'.repeat(10); 
       const hash = await userService.hashPassword(longPassword);
       const isValid = await userService.verifyPassword(longPassword, hash);
 
@@ -165,4 +163,3 @@ describe('UserService - Basic Tests', () => {
     });
   });
 });
-

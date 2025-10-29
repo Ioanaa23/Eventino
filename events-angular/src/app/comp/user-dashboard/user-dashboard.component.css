@@ -21,7 +21,7 @@
   margin-bottom: 2rem;
 }
 
-/* Quick Stats */
+
 .quick-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -60,7 +60,7 @@
   text-align: center;
 }
 
-/* Section Header */
+
 .section-header {
   display: flex;
   justify-content: space-between;
@@ -88,7 +88,7 @@
   color: #0072ff;
 }
 
-/* Loading */
+
 .loading-container {
   text-align: center;
   padding: 3rem;
@@ -109,7 +109,7 @@
   100% { transform: rotate(360deg); }
 }
 
-/* Event Grid */
+
 .event-grid {
   display: grid;
   gap: 2rem;
@@ -238,7 +238,7 @@
   color: #666;
 }
 
-/* No Events */
+
 .no-events {
   text-align: center;
   padding: 3rem;
@@ -251,7 +251,7 @@
   font-size: 1.1rem;
 }
 
-/* Sidebar */
+
 app-sidebar {
   flex-shrink: 0;
   position: sticky;
@@ -260,7 +260,7 @@ app-sidebar {
   z-index: 1000;
 }
 
-/* Responsive */
+
 @media (max-width: 768px) {
   .content-wrapper {
     padding: 1rem;

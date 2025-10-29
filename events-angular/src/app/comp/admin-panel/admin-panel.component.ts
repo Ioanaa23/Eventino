@@ -101,8 +101,6 @@ export class AdminPanelComponent implements OnInit {
       }
     });
   }
-
-
   goToEdit(id: number): void {
     this.router.navigate(['/edit-event', id]);
   }

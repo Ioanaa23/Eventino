@@ -26,9 +26,6 @@ import {EditEventComponent} from "./comp/edit-event/edit-event.component";
 import {PaymentSuccessComponent} from "./comp/payment-success/payment-success.component";
 import {AdminUsersComponent} from "./comp/admin-users/admin-users.component";
 import {UserDashboardComponent} from "./comp/user-dashboard/user-dashboard.component";
-
-
-
 @NgModule({
   declarations: [
     AppComponent,

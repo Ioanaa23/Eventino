@@ -3,8 +3,6 @@ import {Reservation, ReservationRequest, ReservationService} from "../../service
 import {StripeService} from "../../services/stripeservice";
 import { DiscountService, DiscountCode } from "../../services/discount.service";
 import { Input } from '@angular/core';
-
-
 @Component({
   selector: 'app-my-tickets',
   templateUrl: './my-tickets.component.html',
@@ -15,10 +13,8 @@ export class MyTicketsComponent implements OnInit {
   reservations: Reservation[] = [];
   loading = true;
   discountCodes: DiscountCode[] = [];
-  selectedDiscountCodes: string[] = []; // Code per reservation
-  discounts: number[] = []; // Discount percentage per reservation
-
-
+  selectedDiscountCodes: string[] = []; 
+  discounts: number[] = []; 
   constructor(
     private rs: ReservationService, 
     private stripe: StripeService,
@@ -46,10 +42,6 @@ export class MyTicketsComponent implements OnInit {
       error: err => console.error('Failed to load discount codes:', err)
     });
   }
-
-  /**
-   * Handle discount code selection
-   */
   onDiscountCodeChange(index: number, code: string): void {
     this.selectedDiscountCodes[index] = code;
     
@@ -62,27 +54,19 @@ export class MyTicketsComponent implements OnInit {
   }
 
   pay(reservation: Reservation, index: number): void {
-    
-    // Null checks
     if (!reservation.ticketType || !reservation.event) {
       console.error('Missing ticket type or event data');
       return;
     }
-
-    // Prepare Stripe checkout session parameters
     const checkoutParams: any = {
       eventId: reservation.event.id,
       ticketTypeId: reservation.ticketType.id,
       successUrl: `${window.location.origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${window.location.origin}/my-reservations`
     };
-
-    // Only include seatId if it exists
     if (reservation.seat?.id) {
       checkoutParams.seatId = reservation.seat.id;
     }
-
-    // Include discount code if selected
     const discountCode = this.selectedDiscountCodes[index];
     
     if (discountCode && discountCode.trim() !== '') {
@@ -100,8 +84,4 @@ export class MyTicketsComponent implements OnInit {
       }
     });
   }
-
-
-
-
 }

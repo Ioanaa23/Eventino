@@ -12,8 +12,6 @@ import { requireAuthenticated } from '../middleware/authorize';
 import { validate } from '../middleware/validator';
 
 const router = Router();
-
-// Validation schemas
 const updateEmailSchema = Joi.object({
   email: Joi.string().email().required().messages({
     'string.email': 'Invalid email format',
@@ -43,45 +41,12 @@ const deleteAccountSchema = Joi.object({
     'any.required': 'Password is required to delete account',
   }),
 });
-
-// All user routes require authentication
 router.use(authenticate);
 router.use(requireAuthenticated);
-
-/**
- * @route   GET /api/users/profile
- * @desc    Get current user profile
- * @access  Private
- */
 router.get('/profile', getUserProfile);
-
-/**
- * @route   PUT /api/users/email
- * @desc    Update user email
- * @access  Private
- */
 router.put('/email', validate(updateEmailSchema), updateUserEmail);
-
-/**
- * @route   PUT /api/users/password
- * @desc    Change user password
- * @access  Private
- */
 router.put('/password', validate(changePasswordSchema), changePassword);
-
-/**
- * @route   GET /api/users/reservations/history
- * @desc    Get complete reservation history (paid and unpaid)
- * @access  Private
- */
 router.get('/reservations/history', getReservationHistory);
-
-/**
- * @route   DELETE /api/users/account
- * @desc    Delete user account
- * @access  Private
- */
 router.delete('/account', validate(deleteAccountSchema), deleteUserAccount);
 
 export default router;
-

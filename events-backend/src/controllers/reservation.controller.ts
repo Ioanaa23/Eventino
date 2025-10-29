@@ -16,16 +16,6 @@ import type {
   PaidReservationDeleteResponse,
   UpdatePaidReservationRequest,
 } from '../types';
-
-// ===================================
-// TicketReservation Controllers
-// ===================================
-
-/**
- * Create a new ticket reservation
- * POST /api/reservations
- * Auth: Required (user or admin)
- */
 export const createReservation = asyncHandler(
   async (
     req: Request<{}, {}, CreateReservationRequest>,
@@ -38,8 +28,6 @@ export const createReservation = asyncHandler(
       eventId,
       ticketTypeId,
     });
-
-    // Verify user is reserving for themselves (unless admin)
     if (req.user && req.user.id !== userId && !req.user.roles.includes('ADMIN')) {
       res.status(403).json({
         success: false,
@@ -65,12 +53,6 @@ export const createReservation = asyncHandler(
     });
   }
 );
-
-/**
- * Get all reservations for current user
- * GET /api/reservations/my
- * Auth: Required (user or admin)
- */
 export const getMyReservations = asyncHandler(
   async (req: Request, res: Response<ReservationsListResponse>) => {
     const userId = req.user!.id;
@@ -87,12 +69,6 @@ export const getMyReservations = asyncHandler(
     });
   }
 );
-
-/**
- * Get all reservations (admin only)
- * GET /api/reservations
- * Auth: Required (admin only)
- */
 export const getAllReservations = asyncHandler(
   async (req: Request, res: Response<ReservationsListResponse>) => {
     logger.info('GET /api/reservations - Fetching all reservations');
@@ -107,12 +83,6 @@ export const getAllReservations = asyncHandler(
     });
   }
 );
-
-/**
- * Get reservation by ID
- * GET /api/reservations/:id
- * Auth: Required (owner or admin)
- */
 export const getReservationById = asyncHandler(
   async (req: Request, res: Response<ReservationResponse>) => {
     const id = parseInt(req.params.id);
@@ -136,8 +106,6 @@ export const getReservationById = asyncHandler(
       });
       return;
     }
-
-    // Verify user is owner or admin
     if (
       req.user &&
       req.user.id !== reservation.userId &&
@@ -158,12 +126,6 @@ export const getReservationById = asyncHandler(
     });
   }
 );
-
-/**
- * Delete a reservation
- * DELETE /api/reservations/:id
- * Auth: Required (owner or admin)
- */
 export const deleteReservation = asyncHandler(
   async (req: Request, res: Response<ReservationDeleteResponse>) => {
     const id = parseInt(req.params.id);
@@ -177,8 +139,6 @@ export const deleteReservation = asyncHandler(
     }
 
     logger.info(`DELETE /api/reservations/${id} - Deleting reservation`);
-
-    // Verify reservation exists and user is owner or admin
     const existing = await reservationService.getReservationById(id);
 
     if (!existing) {
@@ -188,8 +148,6 @@ export const deleteReservation = asyncHandler(
       });
       return;
     }
-
-    // Verify user is owner or admin
     if (
       req.user &&
       req.user.id !== existing.userId &&
@@ -210,16 +168,6 @@ export const deleteReservation = asyncHandler(
     });
   }
 );
-
-// ===================================
-// PaidReservation Controllers
-// ===================================
-
-/**
- * Create a new paid reservation
- * POST /api/paid-reservations
- * Auth: Required (user or admin)
- */
 export const createPaidReservation = asyncHandler(
   async (
     req: Request<{}, {}, CreatePaidReservationRequest>,
@@ -234,8 +182,6 @@ export const createPaidReservation = asyncHandler(
       ticketTypeId,
       amount,
     });
-
-    // Verify user is reserving for themselves (unless admin)
     if (req.user && req.user.id !== userId && !req.user.roles.includes('ADMIN')) {
       res.status(403).json({
         success: false,
@@ -264,12 +210,6 @@ export const createPaidReservation = asyncHandler(
     });
   }
 );
-
-/**
- * Get all paid reservations for current user
- * GET /api/paid-reservations/my
- * Auth: Required (user or admin)
- */
 export const getMyPaidReservations = asyncHandler(
   async (req: Request, res: Response<PaidReservationsListResponse>) => {
     const userId = req.user!.id;
@@ -290,12 +230,6 @@ export const getMyPaidReservations = asyncHandler(
     });
   }
 );
-
-/**
- * Get all paid reservations (admin only)
- * GET /api/paid-reservations
- * Auth: Required (admin only)
- */
 export const getAllPaidReservations = asyncHandler(
   async (req: Request, res: Response<PaidReservationsListResponse>) => {
     logger.info('GET /api/paid-reservations - Fetching all paid reservations');
@@ -312,12 +246,6 @@ export const getAllPaidReservations = asyncHandler(
     });
   }
 );
-
-/**
- * Get paid reservation by ID
- * GET /api/paid-reservations/:id
- * Auth: Required (owner or admin)
- */
 export const getPaidReservationById = asyncHandler(
   async (req: Request, res: Response<PaidReservationResponse>) => {
     const id = parseInt(req.params.id);
@@ -341,8 +269,6 @@ export const getPaidReservationById = asyncHandler(
       });
       return;
     }
-
-    // Verify user is owner or admin
     if (
       req.user &&
       req.user.id !== paidReservation.userId &&
@@ -364,12 +290,6 @@ export const getPaidReservationById = asyncHandler(
     });
   }
 );
-
-/**
- * Update a paid reservation (admin only)
- * PUT /api/paid-reservations/:id
- * Auth: Required (admin only)
- */
 export const updatePaidReservation = asyncHandler(
   async (
     req: Request,
@@ -403,12 +323,6 @@ export const updatePaidReservation = asyncHandler(
     });
   }
 );
-
-/**
- * Delete a paid reservation (admin only)
- * DELETE /api/paid-reservations/:id
- * Auth: Required (admin only)
- */
 export const deletePaidReservation = asyncHandler(
   async (req: Request, res: Response<PaidReservationDeleteResponse>) => {
     const id = parseInt(req.params.id);
@@ -431,4 +345,3 @@ export const deletePaidReservation = asyncHandler(
     });
   }
 );
-

@@ -1,8 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Event } from '../../services/eventservice';
 import { WishlistService } from "../../services/wishlistservice";
-
-
 @Component({
   selector: 'app-wishlist',
   templateUrl: './wishlist.component.html',
@@ -25,7 +23,7 @@ export class WishlistComponent implements OnInit {
     
     this.wishlistService.getWishlist().subscribe({
       next: (wishlistItems) => {
-        // Backend returns array of wishlist items with event details
+        
         this.events = wishlistItems.map((item: any) => item.event);
         console.log('Wishlist loaded:', this.events);
         this.loading = false;
@@ -42,7 +40,7 @@ export class WishlistComponent implements OnInit {
     this.wishlistService.removeFromWishlist(eventId).subscribe({
       next: () => {
         console.log('Event removed from wishlist');
-        this.loadWishlist(); // Reload wishlist
+        this.loadWishlist(); 
       },
       error: (err) => {
         console.error('Error removing from wishlist:', err);

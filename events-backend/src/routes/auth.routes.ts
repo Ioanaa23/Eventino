@@ -6,12 +6,6 @@ import { authenticate } from '../middleware/auth';
 import { asyncHandler } from '../utils/asyncHandler';
 
 const router = Router();
-
-/**
- * @route   POST /api/auth/register
- * @desc    Register a new user
- * @access  Public
- */
 router.post(
   '/register',
   validate(registerSchema),
@@ -19,12 +13,6 @@ router.post(
     await authController.register(req, res);
   })
 );
-
-/**
- * @route   POST /api/auth/login
- * @desc    Login user and return JWT token
- * @access  Public
- */
 router.post(
   '/login',
   validate(loginSchema),
@@ -32,12 +20,6 @@ router.post(
     await authController.login(req, res);
   })
 );
-
-/**
- * @route   GET /api/auth/user-id
- * @desc    Get current user ID from JWT token
- * @access  Private (requires authentication)
- */
 router.get(
   '/user-id',
   authenticate,
@@ -45,12 +27,6 @@ router.get(
     await authController.getUserId(req, res);
   })
 );
-
-/**
- * @route   GET /api/auth/me
- * @desc    Get current user profile
- * @access  Private (requires authentication)
- */
 router.get(
   '/me',
   authenticate,
@@ -58,24 +34,12 @@ router.get(
     await authController.getCurrentUserProfile(req, res);
   })
 );
-
-/**
- * @route   POST /api/auth/refresh
- * @desc    Refresh JWT token using refresh token
- * @access  Public
- */
 router.post(
   '/refresh',
   asyncHandler(async (req, res) => {
     await authController.refreshToken(req, res);
   })
 );
-
-/**
- * @route   POST /api/auth/logout
- * @desc    Logout user (mainly client-side token removal)
- * @access  Private (requires authentication)
- */
 router.post(
   '/logout',
   authenticate,
@@ -85,10 +49,3 @@ router.post(
 );
 
 export default router;
-
-
-
-
-
-
-

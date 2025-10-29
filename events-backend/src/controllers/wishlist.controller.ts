@@ -1,11 +1,6 @@
 import { Request, Response } from 'express';
 import { wishlistService } from '../services/wishlist.service';
 import logger from '../config/logger';
-
-/**
- * Add event to wishlist
- * @route POST /api/wishlist
- */
 export const addToWishlist = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -54,11 +49,6 @@ export const addToWishlist = async (req: Request, res: Response): Promise<void> 
     return;
   }
 };
-
-/**
- * Remove event from wishlist
- * @route DELETE /api/wishlist/:eventId
- */
 export const removeFromWishlist = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -105,11 +95,6 @@ export const removeFromWishlist = async (req: Request, res: Response): Promise<v
     return;
   }
 };
-
-/**
- * Get user's wishlist
- * @route GET /api/wishlist
- */
 export const getUserWishlist = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -139,11 +124,6 @@ export const getUserWishlist = async (req: Request, res: Response): Promise<void
     return;
   }
 };
-
-/**
- * Check if event is in wishlist
- * @route GET /api/wishlist/check/:eventId
- */
 export const checkWishlistStatus = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -181,11 +161,6 @@ export const checkWishlistStatus = async (req: Request, res: Response): Promise<
     return;
   }
 };
-
-/**
- * Clear entire wishlist
- * @route DELETE /api/wishlist
- */
 export const clearWishlist = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -215,11 +190,6 @@ export const clearWishlist = async (req: Request, res: Response): Promise<void> 
     return;
   }
 };
-
-/**
- * Get wishlist count
- * @route GET /api/wishlist/count
- */
 export const getWishlistCount = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
@@ -248,4 +218,3 @@ export const getWishlistCount = async (req: Request, res: Response): Promise<voi
     return;
   }
 };
-

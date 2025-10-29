@@ -6,14 +6,10 @@ export class AdminService {
   constructor(prismaClient?: PrismaClient) {
     this.prisma = prismaClient || new PrismaClient();
   }
-  /**
-   * Obține statistici despre utilizatori
-   */
+  
   async getUserStats() {
-    // Total utilizatori
+    
     const totalUsers = await this.prisma.user.count();
-
-    // Utilizatori noi în luna curentă
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
@@ -25,8 +21,6 @@ export class AdminService {
         },
       },
     });
-
-    // Utilizatori activi (cu cel puțin o rezervare)
     const activeUsers = await this.prisma.user.count({
       where: {
         OR: [
@@ -35,8 +29,6 @@ export class AdminService {
         ],
       },
     });
-
-    // Distribuție pe roluri
     const adminCount = await this.prisma.user.count({
       where: {
         roles: {
@@ -53,17 +45,9 @@ export class AdminService {
       regularUsers: totalUsers - adminCount,
     };
   }
-
-  /**
-   * Obține statistici despre evenimente
-   */
   async getEventStats() {
     const now = new Date();
-
-    // Total evenimente
     const totalEvents = await this.prisma.event.count();
-
-    // Evenimente viitoare
     const upcomingEvents = await this.prisma.event.count({
       where: {
         date: {
@@ -71,8 +55,6 @@ export class AdminService {
         },
       },
     });
-
-    // Evenimente trecute
     const pastEvents = await this.prisma.event.count({
       where: {
         date: {
@@ -80,16 +62,12 @@ export class AdminService {
         },
       },
     });
-
-    // Evenimente pe categorii
     const eventsByCategory = await this.prisma.event.groupBy({
       by: ['category'],
       _count: {
         category: true,
       },
     });
-
-    // Evenimente cu cele mai multe rezervări
     const popularEvents = await this.prisma.event.findMany({
       include: {
         _count: {
@@ -124,16 +102,10 @@ export class AdminService {
       })),
     };
   }
-
-  /**
-   * Obține statistici despre rezervări și venituri
-   */
   async getReservationStats() {
-    // Total rezervări (plătite și neplătite)
+    
     const totalUnpaidReservations = await this.prisma.ticketReservation.count();
     const totalPaidReservations = await this.prisma.paidReservation.count();
-
-    // Venituri totale
     const revenueData = await this.prisma.paidReservation.aggregate({
       _sum: {
         amount: true,
@@ -143,8 +115,6 @@ export class AdminService {
       },
       _count: true,
     });
-
-    // Venituri luna curentă
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
@@ -160,8 +130,6 @@ export class AdminService {
       },
       _count: true,
     });
-
-    // Venituri pe zi (ultimele 7 zile)
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
@@ -176,8 +144,6 @@ export class AdminService {
         createdAt: true,
       },
     });
-
-    // Grupează pe zi
     const revenueByDay: { [key: string]: number } = {};
     dailyRevenue.forEach(reservation => {
       const date = reservation.createdAt.toISOString().split('T')[0];
@@ -198,10 +164,6 @@ export class AdminService {
       })),
     };
   }
-
-  /**
-   * Obține un dashboard complet cu toate statisticile
-   */
   async getDashboardStats() {
     const [userStats, eventStats, reservationStats] = await Promise.all([
       this.getUserStats(),
@@ -216,10 +178,6 @@ export class AdminService {
       generatedAt: new Date(),
     };
   }
-
-  /**
-   * Obține lista tuturor utilizatorilor (pentru management)
-   */
   async getAllUsers(page = 1, limit = 50) {
     const skip = (page - 1) * limit;
 
@@ -264,12 +222,8 @@ export class AdminService {
       },
     };
   }
-
-  /**
-   * Șterge un utilizator (doar admin)
-   */
   async deleteUser(userId: number) {
-    // Verifică dacă există
+    
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
     });
@@ -277,18 +231,12 @@ export class AdminService {
     if (!user) {
       throw new Error('User not found');
     }
-
-    // Șterge utilizatorul (cascade va șterge și rezervările)
     await this.prisma.user.delete({
       where: { id: userId },
     });
 
     return { message: 'User deleted successfully', userId };
   }
-
-  /**
-   * Actualizează rolul unui utilizator
-   */
   async updateUserRole(userId: number, roles: ('USER' | 'ADMIN')[]) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -310,10 +258,6 @@ export class AdminService {
 
     return updatedUser;
   }
-
-  /**
-   * Obține raport detaliat pentru un eveniment specific
-   */
   async getEventReport(eventId: number) {
     const event = await this.prisma.event.findUnique({
       where: { id: eventId },
@@ -332,15 +276,11 @@ export class AdminService {
     if (!event) {
       throw new Error('Event not found');
     }
-
-    // Venituri pentru acest eveniment
     const revenue = await this.prisma.paidReservation.aggregate({
       where: { eventId },
       _sum: { amount: true },
       _count: true,
     });
-
-    // Locuri ocupate
     const occupiedSeats = await this.prisma.seat.count({
       where: {
         eventId,
@@ -370,4 +310,3 @@ export class AdminService {
 }
 
 export const adminService = new AdminService();
-

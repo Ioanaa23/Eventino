@@ -11,7 +11,7 @@ import {ModalService} from "../../services/modalservice";
 export class EventsListComponent implements OnInit {
   events: Event[] = [];
   filtered: Event[] = [];
-  wishlistEventIds: Set<number> = new Set(); // Track which events are in wishlist
+  wishlistEventIds: Set<number> = new Set(); 
 
   categories = ['concert', 'teatru', 'expoziție', 'stand-up', 'festival', 'balet'];
   selectedCategory = '';
@@ -33,10 +33,6 @@ export class EventsListComponent implements OnInit {
       this.filtered = this.sortEventsByValidity([...this.events]);
     });
   }
-
-  /**
-   * Load wishlist to track which events are saved
-   */
   loadWishlist(): void {
     this.wishlistService.getWishlist().subscribe({
       next: (wishlist) => {
@@ -46,26 +42,16 @@ export class EventsListComponent implements OnInit {
         });
       },
       error: (err) => {
-        // User might not be logged in, that's okay
+        
         console.log('Could not load wishlist:', err);
       }
     });
   }
-
-  /**
-   * Check if event is in wishlist
-   */
   isInWishlist(eventId: number): boolean {
     return this.wishlistEventIds.has(eventId);
   }
-
-  /**
-   * Sort events: upcoming events first (by date ascending), expired events last (by date descending)
-   */
   sortEventsByValidity(events: Event[]): Event[] {
     const now = new Date();
-    
-    // Separate events into three categories
     const upcomingEvents: Event[] = [];
     const expiredEvents: Event[] = [];
     
@@ -76,32 +62,20 @@ export class EventsListComponent implements OnInit {
         upcomingEvents.push(event);
       }
     });
-    
-    // Sort upcoming events: soonest first (ascending by date and time)
     upcomingEvents.sort((a, b) => {
       const dateA = this.getEventDateTime(a);
       const dateB = this.getEventDateTime(b);
       return dateA.getTime() - dateB.getTime();
     });
-    
-    // Sort expired events: most recent first (descending by date and time)
     expiredEvents.sort((a, b) => {
       const dateA = this.getEventDateTime(a);
       const dateB = this.getEventDateTime(b);
       return dateB.getTime() - dateA.getTime();
     });
-    
-    // Combine: upcoming events first, then expired events
     return [...upcomingEvents, ...expiredEvents];
   }
-
-  /**
-   * Get event date and time as a single Date object
-   */
   private getEventDateTime(event: Event): Date {
     const eventDate = new Date(event.date);
-    
-    // If event has a startTime, parse it and add to the date
     if (event.startTime) {
       const timeParts = event.startTime.split(':');
       if (timeParts.length >= 2) {
@@ -111,16 +85,12 @@ export class EventsListComponent implements OnInit {
         eventDate.setMilliseconds(0);
       }
     } else {
-      // If no time specified, set to end of day (23:59) so it appears later
+      
       eventDate.setHours(23, 59, 59, 999);
     }
     
     return eventDate;
   }
-
-  /**
-   * Check if event has expired (considering both date and time)
-   */
   isEventExpired(event: Event): boolean {
     const eventDateTime = this.getEventDateTime(event);
     const now = new Date();
@@ -128,31 +98,23 @@ export class EventsListComponent implements OnInit {
   }
 
   applyFilters(): void {
-    // If no filters are selected, show all events sorted
+    
     if (!this.selectedCategory && !this.selectedLocation && !this.startDate && !this.endDate) {
       this.filtered = this.sortEventsByValidity([...this.events]);
       return;
     }
-
-    // Validate date range
     if (this.startDate && this.endDate && this.startDate > this.endDate) {
       alert('⚠️ Data de start trebuie să fie înainte de data de final!');
       return;
     }
 
     const params: any = {};
-    
-    // Category filter
     if (this.selectedCategory) {
       params.category = this.selectedCategory;
     }
-    
-    // Location filter
     if (this.selectedLocation) {
       params.location = this.selectedLocation;
     }
-    
-    // Date filters - backend expects dateFrom and dateTo
     if (this.startDate) {
       params.dateFrom = this.startDate;
     }
@@ -183,9 +145,9 @@ export class EventsListComponent implements OnInit {
   }
 
   addToWishlist(eventId: number) {
-    // Check if already in wishlist
+    
     if (this.isInWishlist(eventId)) {
-      // Remove from wishlist
+      
       this.wishlistService.removeFromWishlist(eventId).subscribe({
         next: () => {
           this.wishlistEventIds.delete(eventId);
@@ -204,7 +166,7 @@ export class EventsListComponent implements OnInit {
         }
       });
     } else {
-      // Add to wishlist
+      
       this.wishlistService.add(eventId).subscribe({
         next: () => {
           this.wishlistEventIds.add(eventId);

@@ -1,0 +1,62 @@
+.edit-page {
+  padding: 2rem;
+  max-width: 800px;
+  margin: auto;
+  background: linear-gradient(135deg, #001f3f, #004b8d);
+  border-radius: 8px;
+  color: white;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.edit-page h1 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(to right, #00c6ff, #0072ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+form input,
+form textarea,
+form select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 1rem;
+  border-radius: 5px;
+  border: none;
+  font-size: 0.95rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+input[type="checkbox"] {
+  width: auto;
+  margin-right: 10px;
+}
+
+form button {
+  padding: 10px 20px;
+  background: linear-gradient(to right, #00c6ff, #0072ff);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+
+form button:hover {
+  background: #005fa3;
+}
+
+ul {
+  margin-top: 10px;
+  list-style: none;
+  padding-left: 0;
+}
+
+ul li {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 5px 10px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}

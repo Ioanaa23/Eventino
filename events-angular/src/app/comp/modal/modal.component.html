@@ -1,0 +1,12 @@
+<div class="backdrop" *ngIf="payload" (click)="close()"></div>
+
+<div class="window" *ngIf="payload" [@scaleIn]>
+  <button class="close-btn" (click)="close()">×</button>
+
+  <div class="icon" [ngClass]="payload.type"></div>
+
+  <h2>{{ payload.title }}</h2>
+  <p>{{ payload.message }}</p>
+
+  <button class="ok-btn" (click)="close()">OK</button>
+</div>

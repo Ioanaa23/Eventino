@@ -1,0 +1,238 @@
+<div class="layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="users-container">
+    <h1 class="page-title">👥 Gestionare Utilizatori - <span>Eventino</span></h1>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Se încarcă utilizatorii...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="error-container">
+      <p class="error-message">❌ {{ error }}</p>
+      <button (click)="loadUsers()" class="btn-retry">Încearcă din nou</button>
+    </div>
+
+    <!-- Users Content -->
+    <div *ngIf="!loading && !error" class="users-content">
+      
+      <!-- Stats Summary with Add Button -->
+      <div class="stats-summary">
+        <div class="stat-item">
+          <span class="stat-label">Total utilizatori:</span>
+          <span class="stat-value">{{ totalCount }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Pagina curentă:</span>
+          <span class="stat-value">{{ currentPage }} / {{ totalPages }}</span>
+        </div>
+        <button (click)="openCreateModal()" class="btn-add-user">
+          ➕ Adaugă Utilizator
+        </button>
+      </div>
+
+      <!-- Users Table -->
+      <div class="table-container">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Email</th>
+              <th>Roluri</th>
+              <th>Rezervări</th>
+              <th>Wishlist</th>
+              <th>Data înregistrării</th>
+              <th>Acțiuni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of users">
+              <td>{{ user.id }}</td>
+              <td class="email-cell">{{ user.email }}</td>
+              <td>
+                <span 
+                  *ngFor="let role of user.roles" 
+                  [class]="'role-badge ' + getRoleBadgeClass(role)">
+                  {{ role }}
+                </span>
+              </td>
+              <td class="count-cell">{{ user.reservationCount }}</td>
+              <td class="count-cell">{{ user.wishlistCount }}</td>
+              <td>{{ user.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+              <td class="actions-cell">
+                <button 
+                  (click)="openRoleModal(user)" 
+                  class="btn-edit"
+                  title="Schimbă rol">
+                  ✏️
+                </button>
+                <button 
+                  (click)="openDeleteModal(user)" 
+                  class="btn-delete"
+                  title="Șterge utilizator">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- No Users -->
+        <p *ngIf="users.length === 0" class="no-data">
+          Nu există utilizatori înregistrați.
+        </p>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" *ngIf="totalPages > 1">
+        <button 
+          (click)="previousPage()" 
+          [disabled]="currentPage === 1"
+          class="page-btn">
+          ← Anterior
+        </button>
+        
+        <div class="page-numbers">
+          <button 
+            *ngFor="let page of [].constructor(totalPages); let i = index"
+            (click)="goToPage(i + 1)"
+            [class.active]="currentPage === i + 1"
+            class="page-number">
+            {{ i + 1 }}
+          </button>
+        </div>
+
+        <button 
+          (click)="nextPage()" 
+          [disabled]="currentPage === totalPages"
+          class="page-btn">
+          Următoarea →
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Role Modal -->
+<div class="modal-overlay" *ngIf="showRoleModal" (click)="closeRoleModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h2>Editează rolurile utilizatorului</h2>
+    <p class="modal-subtitle">{{ editingUser?.email }}</p>
+
+    <div class="roles-selection">
+      <label class="role-checkbox">
+        <input 
+          type="checkbox" 
+          [checked]="selectedRoles.includes('USER')"
+          (change)="toggleRole('USER')">
+        <span>USER - Utilizator normal</span>
+      </label>
+
+      <label class="role-checkbox">
+        <input 
+          type="checkbox" 
+          [checked]="selectedRoles.includes('ADMIN')"
+          (change)="toggleRole('ADMIN')">
+        <span>ADMIN - Administrator</span>
+      </label>
+    </div>
+
+    <p class="warning-text" *ngIf="selectedRoles.length === 0">
+      ⚠️ Trebuie să selectezi cel puțin un rol!
+    </p>
+
+    <div class="modal-actions">
+      <button (click)="closeRoleModal()" class="btn-cancel">Anulează</button>
+      <button 
+        (click)="saveRoles()" 
+        [disabled]="selectedRoles.length === 0"
+        class="btn-save">
+        Salvează
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Create User Modal -->
+<div class="modal-overlay" *ngIf="showCreateModal" (click)="closeCreateModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h2>➕ Adaugă utilizator nou</h2>
+
+    <div class="form-group">
+      <label>Email *</label>
+      <input 
+        type="email" 
+        [(ngModel)]="newUserEmail" 
+        placeholder="exemplu@email.com"
+        class="modal-input">
+    </div>
+
+    <div class="form-group">
+      <label>Parolă * (minim 6 caractere)</label>
+      <input 
+        type="password" 
+        [(ngModel)]="newUserPassword" 
+        placeholder="••••••"
+        class="modal-input">
+    </div>
+
+    <div class="roles-selection">
+      <label class="role-checkbox">
+        <input 
+          type="checkbox" 
+          [checked]="newUserRoles.includes('USER')"
+          (change)="toggleNewUserRole('USER')">
+        <span>USER - Utilizator normal</span>
+      </label>
+
+      <label class="role-checkbox">
+        <input 
+          type="checkbox" 
+          [checked]="newUserRoles.includes('ADMIN')"
+          (change)="toggleNewUserRole('ADMIN')">
+        <span>ADMIN - Administrator</span>
+      </label>
+    </div>
+
+    <p class="warning-text" *ngIf="newUserRoles.length === 0">
+      ⚠️ Trebuie să selectezi cel puțin un rol!
+    </p>
+
+    <div class="modal-actions">
+      <button (click)="closeCreateModal()" class="btn-cancel">Anulează</button>
+      <button 
+        (click)="createUser()" 
+        [disabled]="!newUserEmail || !newUserPassword || newUserRoles.length === 0"
+        class="btn-save">
+        Creează Utilizator
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
+  <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+    <h2>⚠️ Confirmare ștergere</h2>
+    <p class="modal-text">
+      Ești sigur că vrei să ștergi utilizatorul <strong>{{ deletingUser?.email }}</strong>?
+    </p>
+    <p class="warning-text">
+      Această acțiune este permanentă și va șterge toate rezervările și datele asociate!
+    </p>
+
+    <div class="modal-actions">
+      <button (click)="closeDeleteModal()" class="btn-cancel">Anulează</button>
+      <button (click)="confirmDelete()" class="btn-delete-confirm">Șterge</button>
+    </div>
+  </div>
+</div>
+
+
+
+

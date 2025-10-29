@@ -1,0 +1,128 @@
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #003973, #0058A3, #00c6ff);
+  color: white;
+  transition: width 0.4s ease-in-out;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+  z-index: 999;
+
+  &.closed {
+    width: 80px;
+
+    .brand,
+    .nav-links span {
+      display: none;
+    }
+
+    .close-btn {
+      left: 25px;
+    }
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  font-size: 1.3rem;
+
+  .emoji {
+    font-size: 1.8rem;
+    margin-right: 0.5rem;
+    animation: rotateEmoji 3s linear infinite;
+  }
+
+  .brand {
+    color: #7FDBFF;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: transform 0.3s;
+  position: absolute;
+  left: 230px;
+
+  &:hover {
+    transform: rotate(90deg);
+  }
+}
+
+.nav-links {
+  list-style: none;
+  padding: 0;
+
+  li {
+    a {
+      display: flex;
+      align-items: center;
+      padding: 0.9rem 1rem;
+      font-size: 1rem;
+      color: white;
+      text-decoration: none;
+      transition: background 0.3s, transform 0.2s;
+
+      .icon {
+        margin-right: 1rem;
+        font-size: 1.2rem;
+        transition: transform 0.3s;
+      }
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+
+        .icon {
+          transform: rotate(10deg);
+        }
+      }
+    }
+  }
+}
+
+@keyframes rotateEmoji {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Admin Section Styles */
+.divider {
+  padding: 1rem 1rem 0.5rem 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  
+  span {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  }
+}
+
+.admin-link {
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.1), transparent);
+  border-left: 3px solid #ffd700;
+  
+  &:hover {
+    background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), transparent) !important;
+    border-left-color: #ffed4e;
+  }
+}

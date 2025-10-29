@@ -1,0 +1,68 @@
+<div class="tickets-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="table-wrapper">
+    <h1 class="title">🎟️ Biletele mele rezervate</h1>
+
+    <div *ngIf="reservations.length && discountCodes.length > 0" class="info-banner">
+      💡 <strong>Ai coduri de reducere disponibile!</strong> Selectează un cod din dropdown-ul "Reducere (%)" înainte să plătești.
+    </div>
+
+    <table class="fancy-table" *ngIf="reservations.length; else emptyState">
+      <thead>
+      <tr>
+        <th>Eveniment</th>
+        <th>Dată</th>
+        <th>Locație</th>
+        <th>Loc</th>
+        <th>Tip Bilet</th>
+        <th>Preț</th>
+        <th>Reducere (%)</th> <!-- Nou -->
+        <th>Puncte</th>
+        <th>Data rezervării</th>
+        <th>Acțiune</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let r of reservations; let i = index">
+        <td class="event">
+          <img [src]="r.event?.imageUrl" alt="event" />
+          <div class="event-info">
+            <span class="title">{{ r.event?.title }}</span>
+          </div>
+        </td>
+        <td>{{ r.event?.date | date:'dd.MM.yyyy' }}</td>
+        <td>{{ r.event?.location }}</td>
+        <td>{{ r.seat?.label || '—' }}</td>
+        <td>{{ r.ticketType?.name }}</td>
+        <td>{{ r.ticketType?.price }} RON</td>
+        <td>
+          <select [value]="selectedDiscountCodes[i]"
+                  (change)="onDiscountCodeChange(i, $any($event.target).value)"
+                  class="discount-dropdown"
+                  [id]="'discount-' + i">
+            <option value="">🎁 Selectează cod reducere</option>
+            <option *ngFor="let code of discountCodes" [value]="code.code">
+              {{ code.code }} → -{{ code.discount }}%
+            </option>
+          </select>
+          <span *ngIf="discounts[i] > 0" class="discount-applied">
+            ✅ -{{ discounts[i] }}%
+          </span>
+        </td>
+        <td>{{ r.loyaltyPointsGranted }}</td>
+        <td>{{ r.createdAt | date:'dd.MM.yyyy, HH:mm' }}</td>
+        <td>
+          <button class="pay-btn" (click)="pay(r, i)" [disabled]="!r.ticketType || !r.event">Plătește</button>
+        </td>
+      </tr>
+      </tbody>
+
+    </table>
+
+    <ng-template #emptyState>
+      <p class="empty">Momentan nu ai bilete rezervate.</p>
+    </ng-template>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+<div class="layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="page">
+    <h1 class="title">💎 Puncte & Recompense</h1>
+
+    <div *ngIf="loading" class="loading">
+      Se încarcă...
+    </div>
+
+    <div *ngIf="error" class="error-message">
+      ⚠️ {{ error }}
+    </div>
+
+    <div *ngIf="!loading && !error" class="points-total">
+      Total puncte acumulate: <strong>{{ totalPoints }}</strong>
+    </div>
+
+    <div *ngIf="!loading && !error" class="discount-bar">
+      <h3>🎁 Reduceri disponibile:</h3>
+      <div *ngFor="let d of discounts" 
+           [class.reached]="d.isAvailable" 
+           [class.locked]="!d.isAvailable"
+           class="discount">
+        <div class="text-block">
+          <span class="discount-label"><strong>Reducere {{ d.discount }}%</strong></span>
+          <span class="code">Cod: <strong>{{ d.code }}</strong></span>
+        </div>
+
+        <div class="status">
+          <span *ngIf="d.isAvailable" class="available">✅ atins</span>
+          <span *ngIf="!d.isAvailable" class="locked">❌ lipsesc {{ d.pointsNeeded }} puncte</span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !error" class="info-box">
+      <h4>ℹ️ Cum funcționează?</h4>
+      <p>Acumulezi puncte de loialitate cu fiecare bilet cumpărat.</p>
+      <p>Cu cât ai mai multe puncte, cu atât ai acces la reduceri mai mari!</p>
+      <p>Folosește codurile de reducere la următoarea ta rezervare pentru a beneficia de discount.</p>
+    </div>
+  </div>
+</div>

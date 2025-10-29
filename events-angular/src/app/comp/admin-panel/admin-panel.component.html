@@ -1,0 +1,123 @@
+<div class="layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="admin-page">
+    <h1 class="page-title">🎭 Gestionare Evenimente</h1>
+
+    <!-- Add Event Section -->
+    <div class="section-card">
+      <h2 class="section-title">➕ Adaugă eveniment nou</h2>
+      
+      <form [formGroup]="eventForm" (ngSubmit)="addEvent()" class="event-form">
+        <div class="form-grid">
+          <!-- Left Column -->
+          <div class="form-column">
+            <div class="form-group">
+              <label>Titlu *</label>
+              <input formControlName="title" placeholder="Ex: Concert Rock" required />
+            </div>
+
+            <div class="form-group">
+              <label>Artist *</label>
+              <input formControlName="artist" placeholder="Ex: The Rolling Stones" />
+            </div>
+
+            <div class="form-group">
+              <label>Categorie</label>
+              <input formControlName="category" placeholder="Ex: Concert, Festival, Teatru" />
+            </div>
+
+            <div class="form-group">
+              <label>Locație *</label>
+              <input formControlName="location" placeholder="Ex: Arena Națională, București" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Dată *</label>
+                <input type="date" formControlName="date" />
+              </div>
+
+              <div class="form-group">
+                <label>Ora *</label>
+                <input type="time" formControlName="startTime" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="form-column">
+            <div class="form-group">
+              <label>Organizator</label>
+              <input formControlName="organizer" placeholder="Ex: Live Nation" />
+            </div>
+
+            <div class="form-group">
+              <label>Invitați</label>
+              <input formControlName="guests" placeholder="Ex: Special Guests" />
+            </div>
+
+            <div class="form-group">
+              <label>URL Imagine</label>
+              <input formControlName="imageUrl" placeholder="https://example.com/image.jpg" />
+            </div>
+
+            <div class="form-group">
+              <label>Descriere</label>
+              <textarea formControlName="description" rows="3" placeholder="Descrierea evenimentului..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Puncte Loialitate</label>
+                <input type="number" formControlName="loyaltyPoints" placeholder="0" />
+              </div>
+
+              <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="hasSeatMap" />
+                  <span>Are hartă locuri</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" [disabled]="eventForm.invalid" class="btn-primary">
+          ✅ Adaugă Eveniment
+        </button>
+      </form>
+    </div>
+
+    <!-- Events List Section -->
+    <div class="section-card">
+      <h2 class="section-title">📋 Evenimente existente ({{ events.length }})</h2>
+      
+      <div class="events-table" *ngIf="events.length > 0">
+        <div class="table-header">
+          <div class="col-title">Eveniment</div>
+          <div class="col-date">Dată</div>
+          <div class="col-location">Locație</div>
+          <div class="col-actions">Acțiuni</div>
+        </div>
+
+        <div class="table-row" *ngFor="let e of events">
+          <div class="col-title">
+            <div class="event-title">{{ e.title }}</div>
+            <div class="event-artist">{{ e.artist }}</div>
+          </div>
+          <div class="col-date">{{ e.date | date:'dd.MM.yyyy' }}</div>
+          <div class="col-location">{{ e.location }}</div>
+          <div class="col-actions">
+            <button (click)="goToEdit(e.id)" class="btn-edit">✏️ Editează</button>
+            <button (click)="deleteEvent(e.id)" class="btn-delete">🗑️ Șterge</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-events" *ngIf="events.length === 0">
+        <p>Nu există evenimente create încă.</p>
+      </div>
+    </div>
+  </div>
+</div>

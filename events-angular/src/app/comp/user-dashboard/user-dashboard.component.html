@@ -1,0 +1,68 @@
+<div class="event-page">
+  <app-sidebar></app-sidebar>
+
+  <div class="content-wrapper">
+    <h1 class="title">🎉 Bine ai venit, {{ userName }}!</h1>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+      <a routerLink="/my-reservations" class="stat-card">
+        <div class="stat-icon">🎫</div>
+        <span class="stat-label">Rezervările mele</span>
+      </a>
+      
+      <a routerLink="/loyalty" class="stat-card">
+        <div class="stat-icon">🎁</div>
+        <span class="stat-label">Puncte de loialitate</span>
+      </a>
+      
+      <a routerLink="/wishlist" class="stat-card">
+        <div class="stat-icon">🤍</div>
+        <span class="stat-label">Wishlist</span>
+      </a>
+
+      <a routerLink="/events" class="stat-card">
+        <div class="stat-icon">🎵</div>
+        <span class="stat-label">Toate evenimentele</span>
+      </a>
+    </div>
+
+    <!-- Section Header -->
+    <div class="section-header">
+      <h2 class="subtitle">🌟 Evenimente viitoare</h2>
+      <a routerLink="/events" class="view-all-link">Vezi toate →</a>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Se încarcă evenimentele...</p>
+    </div>
+
+    <!-- Events Grid -->
+    <div *ngIf="!loading" class="event-grid">
+      <div class="card" *ngFor="let event of upcomingEvents" [class.expired-card]="isEventExpired(event)">
+        <div class="card-image-wrapper">
+          <img [src]="event.imageUrl" [alt]="event.title" />
+          <div class="expired-badge" *ngIf="isEventExpired(event)">
+            ⚠️ Expirat
+          </div>
+        </div>
+        <div class="card-content">
+          <h2>{{ event.title }}</h2>
+          <p class="meta">{{ event.category | titlecase }} – {{ event.date | date:'dd.MM.yyyy' }}{{ event.startTime ? ' la ' + event.startTime : '' }} at {{ event.location }}</p>
+          <p class="desc">{{ event.description | slice:0:100 }}...</p>
+          <a [routerLink]="['/event', event.id]" class="details">Detalii</a>
+          <button class="wishlist-btn" (click)="addToWishlist(event.id)" *ngIf="!isEventExpired(event)">🤍 Wishlist</button>
+          <button class="wishlist-btn disabled" disabled *ngIf="isEventExpired(event)">Indisponibil</button>
+        </div>
+      </div>
+
+      <!-- No events message -->
+      <div *ngIf="upcomingEvents.length === 0" class="no-events">
+        <p>Nu există evenimente momentan.</p>
+        <a routerLink="/events" class="details">Explorează toate evenimentele</a>
+      </div>
+    </div>
+  </div>
+</div>

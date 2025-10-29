@@ -1,0 +1,70 @@
+<div class="event-page">
+  <app-sidebar></app-sidebar>
+
+  <div class="content-wrapper">
+    <h1 class="title">🌐 Evenimente disponibile</h1>
+
+    <div class="filters">
+      <select [(ngModel)]="selectedCategory" (change)="applyFilters()">
+        <option value="">Toate categoriile</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+
+      <input 
+        type="text" 
+        [(ngModel)]="selectedLocation" 
+        placeholder="Locație" 
+        (input)="applyFilters()" />
+      
+      <input 
+        type="date" 
+        [(ngModel)]="startDate" 
+        placeholder="Data de start"
+        title="Selectează data de început"
+        (change)="applyFilters()" />
+      
+      <input 
+        type="date" 
+        [(ngModel)]="endDate" 
+        placeholder="Data de final"
+        title="Selectează data de final"
+        (change)="applyFilters()" />
+
+      <button (click)="resetFilters()">Reset</button>
+    </div>
+
+    <!-- No results message -->
+    <div class="no-results" *ngIf="filtered.length === 0">
+      <p>📅 Nu au fost găsite evenimente pentru criteriile selectate.</p>
+      <p>Încearcă să ajustezi filtrele sau apasă butonul Reset.</p>
+    </div>
+
+    <div class="event-grid" *ngIf="filtered.length > 0">
+      <div class="card" *ngFor="let e of filtered" [class.expired-card]="isEventExpired(e)">
+        <div class="card-image-wrapper">
+          <img [src]="e.imageUrl" alt="event" />
+          <div class="expired-badge" *ngIf="isEventExpired(e)">
+            ⚠️ Eveniment expirat
+          </div>
+        </div>
+        <div class="card-content">
+          <h2>{{ e.title }}</h2>
+          <p class="meta">{{ e.category | titlecase }} – {{ e.date | date:'dd.MM.yyyy' }}{{ e.startTime ? ' la ' + e.startTime : '' }} at {{ e.location }}</p>
+          <p class="desc">{{ e.description | slice:0:100 }}...</p>
+          
+          <div class="card-actions">
+            <a [routerLink]="['/event', e.id]" class="details">Detalii</a>
+            <button 
+              class="wishlist-btn" 
+              [class.in-wishlist]="isInWishlist(e.id)"
+              (click)="addToWishlist(e.id)" 
+              *ngIf="!isEventExpired(e)">
+              {{ isInWishlist(e.id) ? '❤️' : '🤍' }} Wishlist
+            </button>
+            <button class="wishlist-btn disabled" disabled *ngIf="isEventExpired(e)">Indisponibil</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

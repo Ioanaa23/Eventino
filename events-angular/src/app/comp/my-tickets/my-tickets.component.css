@@ -1,0 +1,176 @@
+:root {
+  --blue-dark: #001f3f;
+  --blue-mid:  #004b8d;
+  --blue-light:#00c6ff;
+  --success:   #2ecc71;
+  --pending:   #f1c40f;
+  --cancelled: #e74c3c;
+  --white:     #f9f9f9;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(to bottom, #001f3f, #003366);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.tickets-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+app-sidebar {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  z-index: 1000;
+}
+
+.table-wrapper {
+  flex: 1;
+  padding: 2rem;
+  background: linear-gradient(to bottom right, #002f4b, #004466);
+  color: #fff;
+  overflow: auto;
+}
+
+.title {
+  margin-bottom: 1rem;
+  font-size: 2.2rem;
+  background: linear-gradient(90deg, var(--blue-light), #0072ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.info-banner {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  }
+  50% {
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+  }
+}
+
+.fancy-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  font-size: 0.95rem;
+}
+
+.fancy-table thead th {
+  padding: 14px 12px;
+  text-align: left;
+  background-color: #6082B6;
+  color: #7FDBFF;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.fancy-table td {
+  background: #87CEEB;
+  padding: 16px 14px;
+  backdrop-filter: blur(6px);
+  border-radius: 8px;
+  border-color: #0f172a;
+  border-width: 2px;
+  color: black;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  transition: transform 0.2s ease;
+}
+
+.fancy-table tbody tr:hover td {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 15px rgba(0,0,0,.25);
+}
+
+td.event {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+td.event img {
+  width: 60px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+.event-info .title {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.pay-btn {
+  background: linear-gradient(to right, #00c6ff, #0072ff);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.pay-btn:hover {
+  background: #007fff;
+  transform: scale(1.05);
+}
+
+.empty {
+  text-align: center;
+  margin-top: 80px;
+  font-size: 1.2rem;
+}
+
+/* Discount dropdown styling */
+.discount-dropdown {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 3px solid #00c6ff;
+  background: #ffffff;
+  color: #001f3f;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 160px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 198, 255, 0.2);
+}
+
+.discount-dropdown:hover {
+  border-color: #0072ff;
+  box-shadow: 0 4px 12px rgba(0, 198, 255, 0.5);
+  transform: scale(1.02);
+}
+
+.discount-dropdown:focus {
+  outline: none;
+  border-color: #0072ff;
+  box-shadow: 0 0 0 4px rgba(0, 198, 255, 0.3);
+}
+
+.discount-applied {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 4px 8px;
+  background: linear-gradient(to right, #2ecc71, #27ae60);
+  color: white;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}

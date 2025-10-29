@@ -1,0 +1,39 @@
+<div class="wishlist-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="wishlist-wrapper">
+    <h1 class="title">💙 Evenimentele mele salvate</h1>
+
+    <!-- Loading state -->
+    <div *ngIf="loading" class="empty">
+      Se încarcă wishlist-ul...
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="error && !loading" class="empty" style="color: red;">
+      {{ error }}
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!events.length && !loading && !error" class="empty">
+      Nu ai adăugat încă evenimente în wishlist.
+    </div>
+
+    <!-- Events grid -->
+    <div class="event-grid" *ngIf="events.length && !loading">
+      <div class="card" *ngFor="let e of events">
+        <img [src]="e.imageUrl" alt="event image" />
+        <div class="content">
+          <h2>{{ e.title }}</h2>
+          <p class="meta">{{ e.category }} – {{ e.date | date:'dd.MM.yyyy' }} – {{ e.location }}</p>
+          <div style="display: flex; gap: 10px;">
+            <a [routerLink]="['/event', e.id]" class="details">Detalii</a>
+            <button (click)="removeFromWishlist(e.id)" class="btn-remove">
+              🗑️ Șterge
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

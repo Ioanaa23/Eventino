@@ -1,0 +1,41 @@
+<div class="edit-page">
+  <h1>✏️ Editare Eveniment</h1>
+
+  <form [formGroup]="eventForm" (ngSubmit)="save()">
+    <input formControlName="title" placeholder="Titlu" />
+    <input formControlName="artist" placeholder="Artist" />
+    <input formControlName="category" placeholder="Categorie" />
+    <input formControlName="location" placeholder="Locație" />
+    <input type="date" formControlName="date" />
+    <input type="time" formControlName="startTime" />
+    <input formControlName="organizer" placeholder="Organizator" />
+    <input formControlName="guests" placeholder="Invitați" />
+    <input formControlName="imageUrl" placeholder="URL Imagine" />
+    <textarea formControlName="description" placeholder="Descriere"></textarea>
+    <input type="number" formControlName="loyaltyPoints" placeholder="Puncte loialitate" />
+    <label>
+      <input type="checkbox" formControlName="hasSeatMap" /> Are Seat Map?
+    </label>
+
+    <h3>🎫 Tipuri Bilete</h3>
+    <div formArrayName="ticketTypes">
+      <div *ngFor="let t of ticketTypes.controls; let i = index" [formGroupName]="i">
+        <input formControlName="name" placeholder="Tip" />
+        <input type="number" formControlName="price" placeholder="Preț" />
+        <input type="number" formControlName="quantity" placeholder="Cantitate" />
+        <button type="button" (click)="removeTicketType(i)">❌</button>
+      </div>
+    </div>
+    <button type="button" (click)="addTicketType()">➕ Adaugă bilet</button>
+
+    <div *ngIf="showSeatMap">
+      <h3>🪑 Locuri</h3>
+      <ul>
+        <li *ngFor="let s of newSeats">{{ s.label }} ({{ s.x }}, {{ s.y }})</li>
+      </ul>
+      <button type="button" (click)="addSeat()">➕ Adaugă loc</button>
+    </div>
+
+    <button type="submit" [disabled]="eventForm.invalid">💾 Salvează</button>
+  </form>
+</div>

@@ -1,0 +1,78 @@
+<div class="details-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="event-details-wrapper">
+    <div class="event-details" *ngIf="event">
+      <div class="event-header">
+        <div class="banner-wrapper">
+          <img [src]="event.imageUrl" alt="Event Image" class="banner" />
+        </div>
+        <h1>{{ event.title }}</h1>
+        <p class="category">{{ event.category }}</p>
+      </div>
+
+
+      <!-- Event Expired Warning -->
+      <div *ngIf="isEventExpired" class="expired-warning">
+        ⚠️ Acest eveniment a trecut și nu mai sunt disponibile bilete.
+      </div>
+
+      <div class="info-grid">
+        <div><strong>Artist:</strong> {{ event.artist }}</div>
+        <div><strong>Location:</strong> {{ event.location }}</div>
+        <div><strong>Date:</strong> {{ event.date | date:'dd.MM.yyyy' }} <strong>Hour:</strong> {{ event.startTime }}</div>
+        <div><strong>Organizer:</strong> {{ event.organizer }}</div>
+        <div><strong>Guests:</strong> {{ event.guests || '—' }}</div>
+        <div><strong>Loyalty Points:</strong> {{ event.loyaltyPoints }}</div>
+      </div>
+
+      <div class="desc">{{ event.description }}</div>
+
+      <div *ngIf="safeVideoUrl" class="video-section">
+        <iframe [src]="safeVideoUrl" frameborder="0" allowfullscreen></iframe>
+      </div>
+
+      <div *ngIf="event.hasSeatMap" class="seat-map">
+        <h3>Select your seat:</h3>
+        <div class="grid">
+          <div
+            *ngFor="let seat of event.seats"
+            class="seat"
+            [class.reserved]="seat.reserved"
+            [class.selected]="selectedSeat?.label === seat.label"
+            (click)="toggleSeat(seat)"
+          >
+            {{ seat.label }}
+          </div>
+        </div>
+      </div>
+
+      <div class="ticket-types">
+        <h3>Ticket Options</h3>
+        <div
+          class="ticket-card"
+          *ngFor="let t of event.ticketTypes"
+          [class.active]="selectedTicket?.name === t.name"
+          (click)="selectTicket(t)"
+        >          <h4>{{ t.name }}</h4>
+          <p>Price: {{ t.price }} RON</p>
+          <p>Available: {{ t.quantity }}</p>
+        </div>
+      </div>
+
+      <div class="reserve-wrapper" *ngIf="selectedTicket && !isEventExpired">
+        <button class="reserve-btn" (click)="reserve()">
+          Confirmă rezervarea
+        </button>
+      </div>
+      
+      <div class="reserve-wrapper" *ngIf="isEventExpired">
+        <button class="reserve-btn disabled" disabled>
+          Eveniment expirat - Bilete indisponibile
+        </button>
+      </div>
+
+
+    </div>
+  </div>
+</div>

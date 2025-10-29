@@ -1,0 +1,52 @@
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+/>
+
+<div class="sidebar" [class.closed]="isClosed">
+  <div class="header">
+    <div class="logo">
+      <span class="emoji">🎟️</span>
+      <span class="brand" *ngIf="!isClosed">Eventino</span>
+    </div>
+    <button class="close-btn" (click)="toggleSidebar()">×</button>
+  </div>
+
+  <ul class="nav-links">
+    <li><a routerLink="/user-dashboard"><i class="icon">🏠</i><span *ngIf="!isClosed">Dashboard</span></a></li>
+    <li><a routerLink="/events"><i class="icon">🎵</i><span *ngIf="!isClosed">Evenimente</span></a></li>
+    <li><a routerLink="/my-reservations"><i class="icon">🎫</i><span *ngIf="!isClosed">Rezervarile mele</span></a></li>
+    <li><a routerLink="/loyalty"><i class="icon">🎁</i><span *ngIf="!isClosed">Puncte & Recompense</span></a></li>
+    <li>
+      <a routerLink="/paid-reservations">
+        <i class="icon">💳</i>
+        <span *ngIf="!isClosed">Bilete Plătite</span>
+      </a>
+    </li>
+    <li><a routerLink="/wishlist"><i class="icon">🤍</i><span *ngIf="!isClosed">Wishlist</span></a></li>
+    
+    <!-- Admin Section (visible only for admins) -->
+    <li class="divider" *ngIf="isAdmin() && !isClosed"><span>⚡ ADMIN</span></li>
+    <li *ngIf="isAdmin()">
+      <a routerLink="/dashboard" class="admin-link">
+        <i class="icon">📊</i>
+        <span *ngIf="!isClosed">Dashboard Admin</span>
+      </a>
+    </li>
+    <li *ngIf="isAdmin()">
+      <a routerLink="/admin/users" class="admin-link">
+        <i class="icon">👥</i>
+        <span *ngIf="!isClosed">Gestionare Utilizatori</span>
+      </a>
+    </li>
+    <li *ngIf="isAdmin()">
+      <a routerLink="/admin-panel" class="admin-link">
+        <i class="icon">🎭</i>
+        <span *ngIf="!isClosed">Gestionare Evenimente</span>
+      </a>
+    </li>
+    
+    <li><a routerLink="/landing-page" (click)="logout()"><i class="icon">🔓</i><span *ngIf="!isClosed">Logout</span></a></li>
+  </ul>
+</div>
+

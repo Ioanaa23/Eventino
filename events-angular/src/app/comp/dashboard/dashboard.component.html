@@ -1,0 +1,136 @@
+<div class="layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="dashboard-container">
+    <h1 class="dashboard-title">📊 Admin Dashboard - <span>Eventino</span></h1>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Se încarcă statisticile...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="error-container">
+      <p class="error-message">❌ {{ error }}</p>
+      <button (click)="loadDashboardStats()" class="btn-retry">Încearcă din nou</button>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="stats && !loading && !error" class="dashboard-content">
+      
+      <!-- Summary Cards -->
+      <div class="stats-grid">
+        
+        <!-- Users Card -->
+        <div class="stat-card users-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-details">
+            <h3>Utilizatori</h3>
+            <p class="stat-number">{{ totalUsers }}</p>
+            <p class="stat-subtitle">{{ stats.users.newUsersThisMonth }} noi luna aceasta</p>
+            <p class="stat-subtitle">{{ activeUsers }} activi</p>
+          </div>
+        </div>
+
+        <!-- Events Card -->
+        <div class="stat-card events-card">
+          <div class="stat-icon">🎭</div>
+          <div class="stat-details">
+            <h3>Evenimente</h3>
+            <p class="stat-number">{{ totalEvents }}</p>
+            <p class="stat-subtitle">{{ upcomingEvents }} viitoare</p>
+            <p class="stat-subtitle">{{ stats.events.pastEvents }} trecute</p>
+          </div>
+        </div>
+
+        <!-- Revenue Card -->
+        <div class="stat-card revenue-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-details">
+            <h3>Venituri Totale</h3>
+            <p class="stat-number">{{ totalRevenue | number:'1.2-2' }} RON</p>
+            <p class="stat-subtitle">{{ monthlyRevenue | number:'1.2-2' }} RON luna aceasta</p>
+            <p class="stat-subtitle">Medie: {{ averageReservationValue | number:'1.2-2' }} RON</p>
+          </div>
+        </div>
+
+        <!-- Reservations Card -->
+        <div class="stat-card reservations-card">
+          <div class="stat-icon">🎫</div>
+          <div class="stat-details">
+            <h3>Rezervări</h3>
+            <p class="stat-number">{{ stats.reservations.totalReservations }}</p>
+            <p class="stat-subtitle">{{ stats.reservations.paidReservations }} plătite</p>
+            <p class="stat-subtitle">{{ stats.reservations.unpaidReservations }} neplătite</p>
+          </div>
+        </div>
+        
+      </div>
+
+      <!-- Popular Events Section -->
+      <div class="section-container">
+        <h2 class="section-title">🔥 Cele mai populare evenimente</h2>
+        <div class="popular-events-list">
+          <div class="popular-event" *ngFor="let event of stats.events.popularEvents">
+            <div class="event-info">
+              <h3>{{ event.title }}</h3>
+              <p class="event-artist">{{ event.artist }}</p>
+            </div>
+            <div class="event-stats">
+              <span class="badge badge-total">{{ event.totalReservations }} rezervări</span>
+              <span class="badge badge-paid">{{ event.paidReservations }} plătite</span>
+            </div>
+          </div>
+          <p *ngIf="stats.events.popularEvents.length === 0" class="no-data">
+            Nu există evenimente cu rezervări încă.
+          </p>
+        </div>
+      </div>
+
+      <!-- Events by Category -->
+      <div class="section-container">
+        <h2 class="section-title">📁 Evenimente pe categorii</h2>
+        <div class="category-grid">
+          <div class="category-card" *ngFor="let cat of stats.events.eventsByCategory">
+            <h3>{{ cat.category }}</h3>
+            <p class="category-count">{{ cat.count }} evenimente</p>
+          </div>
+          <p *ngIf="stats.events.eventsByCategory.length === 0" class="no-data">
+            Nu există categorii încă.
+          </p>
+        </div>
+      </div>
+
+      <!-- Daily Revenue Chart (Last 7 days) -->
+      <div class="section-container" *ngIf="stats.reservations.dailyRevenue.length > 0">
+        <h2 class="section-title">📈 Venituri zilnice (ultimele 7 zile)</h2>
+        <div class="daily-revenue-list">
+          <div class="daily-item" *ngFor="let day of stats.reservations.dailyRevenue">
+            <span class="daily-date">{{ day.date | date:'dd.MM.yyyy' }}</span>
+            <span class="daily-revenue">{{ day.revenue | number:'1.2-2' }} RON</span>
+            <div class="revenue-bar" [style.width.%]="(day.revenue / getMaxDailyRevenue()) * 100"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="section-container">
+        <h2 class="section-title">⚡ Acțiuni rapide</h2>
+        <div class="quick-actions">
+          <button class="action-btn" routerLink="/admin-panel">
+            📝 Gestionează evenimente
+          </button>
+          <button class="action-btn" routerLink="/admin/users">
+            👥 Gestionează utilizatori
+          </button>
+          <button class="action-btn" (click)="loadDashboardStats()">
+            🔄 Reîmprospătează
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

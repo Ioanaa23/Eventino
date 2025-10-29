@@ -1,0 +1,101 @@
+.login-bg {
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 20%, #002f4b, #2a5298, #0f2027);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: bgMove 20s infinite alternate;
+}
+
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+.glass-card {
+  background: rgba(0, 0, 30, 0.7);
+  border: 1px solid #4fc3f7;
+  border-radius: 20px;
+  padding: 40px;
+  width: 90%;
+  max-width: 400px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 25px #29b6f6;
+  color: #e3f2fd;
+  text-align: center;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 30px;
+  color: #bbdefb;
+
+  .brand {
+    background: linear-gradient(to right, #03a9f4, #29b6f6, #00e5ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.form-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.custom-input {
+  width: 100%;
+  color: white;
+
+  input {
+    color: black;
+  }
+
+  .mat-form-field-underline,
+  .mat-form-field-ripple {
+    background-color: #4fc3f7 !important;
+  }
+
+  .mat-focused .mat-form-field-label {
+    color: #81d4fa !important;
+  }
+}
+
+.glow-btn {
+  background: linear-gradient(to right, #0288d1, #03a9f4, #00e5ff);
+  color: white;
+  font-weight: bold;
+  padding: 14px;
+  border-radius: 8px;
+  box-shadow: 0 0 12px #00e5ff;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 22px #00e5ff;
+  }
+}
+
+.register-link {
+  margin-top: 20px;
+  font-size: 14px;
+  a {
+    color: #4fc3f7;
+    text-decoration: underline;
+    transition: 0.2s;
+    &:hover {
+      color: #ffffff;
+    }
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 1s ease-out both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

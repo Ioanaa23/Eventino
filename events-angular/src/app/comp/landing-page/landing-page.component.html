@@ -3,22 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Eventino – Bilete pentru evenimente tari</title>
+  <title>Evently – Bilete pentru evenimente tari</title>
   <link rel="stylesheet" href="./landing-page.component.css" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header class="hero">
   <nav class="navbar">
-    <div class="logo">🎟️ Eventino</div>
+    <div class="logo">🎟️ Evently</div>
     <ul class="nav-links">
       <li><a href="/login">Login</a></li>
     </ul>
   </nav>
   <div class="hero-content">
-    <h1>Bilete la cele mai tari evenimente</h1>
-    <p>Concert, teatru, expoziții. Totul într-o singură platformă – <strong>Eventino</strong>.</p>
-    <a href="/login" class="cta-button">Vezi evenimente</a>
+    <div class="hero-title">
+      <p class="eyebrow">Evently</p>
+      <h1>Bilete la cele mai tari evenimente</h1>
+      <p>Concert, teatru, expoziții. Totul într-o singură platformă.</p>
+    </div>
+
+    <section class="events-preview">
+      <h2>Evenimente disponibile</h2>
+
+      <div *ngIf="loading" class="preview-state">
+        Se încarcă evenimentele...
+      </div>
+
+      <div *ngIf="error && !loading" class="preview-state error">
+        {{ error }}
+      </div>
+
+      <div *ngIf="!loading && !error && availableEvents.length === 0" class="preview-state">
+        Nu există evenimente disponibile momentan.
+      </div>
+
+      <div class="preview-grid" *ngIf="!loading && !error && availableEvents.length > 0">
+        <article class="event-card" *ngFor="let event of availableEvents">
+          <img [src]="event.imageUrl" [alt]="event.title" />
+          <div class="event-card-content">
+            <span class="event-category">{{ event.category | titlecase }}</span>
+            <h3>{{ event.title }}</h3>
+            <p class="event-meta">
+              {{ event.date | date:'dd.MM.yyyy' }}{{ event.startTime ? ' la ' + event.startTime : '' }} · {{ event.location }}
+            </p>
+            <p class="event-desc">{{ event.description | slice:0:80 }}...</p>
+            <a [routerLink]="['/event', event.id]" class="details-link">Detalii</a>
+          </div>
+        </article>
+      </div>
+    </section>
   </div>
   <div class="floating-circles"></div>
 </header>
@@ -47,12 +80,12 @@
 
 <section class="showcase">
   <h2>🎉 Gata să începi?</h2>
-  <p>Explorează lumea spectacolelor cu <strong>Eventino</strong>.</p>
+  <p>Explorează lumea spectacolelor cu <strong>Evently</strong>.</p>
   <a href="/login" class="cta-button large">Vezi platforma</a>
 </section>
 
 <footer>
-  <p>&copy; 2025 Eventino. Toate drepturile rezervate.</p>
+  <p>&copy; 2025 Evently. Toate drepturile rezervate.</p>
 </footer>
 </body>
 </html>

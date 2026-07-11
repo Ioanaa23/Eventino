@@ -1,4 +1,3 @@
-
 import { Request, Response, NextFunction } from 'express';
 import { jwtService } from '../services/jwt.service';
 import { userService } from '../services/user.service';

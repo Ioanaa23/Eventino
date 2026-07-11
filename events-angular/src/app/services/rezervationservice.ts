@@ -8,7 +8,7 @@ export interface ReservationRequest {
   userId: number;
   eventId: number;
   seatId?: number | null;
-  ticketTypeId: number;
+  ticketTypeId?: number | null;
 }
 
 export interface Reservation {
@@ -27,6 +27,7 @@ export interface Reservation {
     location: string;
     date: string;
     imageUrl: string;
+    loyaltyPoints: number;
   };
   seat?: {
     id: number;

@@ -83,7 +83,8 @@ export class StripeService {
             currency: 'ron', 
             product_data: {
               name: `${event.title} - ${ticketType.name}`,
-              description: `${event.artist} • ${event.location} • ${new Date(event.date).toLocaleDateString('ro-RO')}${discountPercentage > 0 ? ` • Reducere ${discountPercentage}%` : ''}`,
+              description: `${event.artist} • ${event.location} • ${new Date(event.date).toLocaleDateString('ro-RO')}${discountPercentage > 0 ? ` •
+                 Reducere ${discountPercentage}%` : ''}`,
               images: event.imageUrl ? [event.imageUrl] : undefined,
             },
             unit_amount: Math.round(finalPrice * 100), 
@@ -165,6 +166,13 @@ export class StripeService {
       const ticketTypeId = parseInt(metadata.ticketTypeId);
       const seatId = metadata.seatId ? parseInt(metadata.seatId) : undefined;
       const amount = session.amount_total ? session.amount_total / 100 : 0; 
+      const userReservations = await reservationService.getReservationsByUserId(userId);
+      const matchingReservation = userReservations.find(
+        r => r.eventId === eventId && 
+             r.ticketTypeId === ticketTypeId && 
+             (!seatId || r.seatId === seatId)
+      );
+
       const paidReservation = await paidReservationService.createPaidReservation({
         userId,
         eventId,
@@ -181,15 +189,8 @@ export class StripeService {
         loyaltyPoints: paidReservation.loyaltyPointsGranted,
       });
       try {
-        const userReservations = await reservationService.getReservationsByUserId(userId);
-        const matchingReservation = userReservations.find(
-          r => r.eventId === eventId && 
-               r.ticketTypeId === ticketTypeId && 
-               (!seatId || r.seatId === seatId)
-        );
-
         if (matchingReservation) {
-          await reservationService.deleteReservation(matchingReservation.id);
+          await reservationService.deleteReservationRecordOnly(matchingReservation.id);
           logger.info('Deleted unpaid reservation after payment', {
             reservationId: matchingReservation.id,
             userId,

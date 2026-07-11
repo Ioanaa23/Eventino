@@ -1,7 +1,36 @@
 
 import { PrismaClient } from '@prisma/client';
+import { generateSeatsForLocation } from './src/utils/seatMapTemplates';
 
 const prisma = new PrismaClient();
+
+async function createSeatMapForEvent(event: {
+  id: number;
+  title: string;
+  location: string;
+  hasSeatMap: boolean;
+}) {
+  if (!event.hasSeatMap) {
+    return 0;
+  }
+
+  const seats = generateSeatsForLocation(event.location);
+  const result = await prisma.seat.createMany({
+    data: seats.map((seat) => ({
+      eventId: event.id,
+      label: seat.label,
+      x: seat.x,
+      y: seat.y,
+      price: seat.price ?? null,
+      section: seat.section ?? null,
+      isReserved: false,
+    })),
+    skipDuplicates: true,
+  });
+
+  console.log(`💺 ${event.title}: ${result.count} locuri generate`);
+  return result.count;
+}
 
 async function importNewEvents() {
   console.log('====================================');
@@ -23,15 +52,15 @@ async function importNewEvents() {
         guests: 'Special guests to be announced',
         description: 'Superstarul latin Ricky Martin revine în România cu un concert spectaculos! Pregătește-te să cânți și să dansezi pe hiturile sale legendare precum "Livin\' La Vida Loca", "She Bangs", și multe altele. O experiență muzicală de neuitat!',
         imageUrl: 'https://images.unsplash.com/photo-1501612780327-45045538702b?w=800',
-        hasSeatMap: false,
+        hasSeatMap: true,
         loyaltyPoints: 150,
       },
     });
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event1.id, name: 'General Admission', price: 299.00, availableQuantity: 5000 },
-        { eventId: event1.id, name: 'VIP', price: 599.00, availableQuantity: 500 },
+        { eventId: event1.id, name: 'General Admission', price: 299.00, availableQuantity: 84 },
+        { eventId: event1.id, name: 'VIP', price: 599.00, availableQuantity: 36 },
       ],
     });
 
@@ -56,8 +85,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event2.id, name: 'Standard', price: 150.00, availableQuantity: 3000 },
-        { eventId: event2.id, name: 'Premium', price: 300.00, availableQuantity: 1000 },
+        { eventId: event2.id, name: 'Standard', price: 150.00, availableQuantity: 1800 },
+        { eventId: event2.id, name: 'Premium', price: 300.00, availableQuantity: 450 },
       ],
     });
 
@@ -82,8 +111,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event3.id, name: 'Category 1', price: 180.00, availableQuantity: 800 },
-        { eventId: event3.id, name: 'Category 2', price: 120.00, availableQuantity: 1200 },
+        { eventId: event3.id, name: 'Category 1', price: 180.00, availableQuantity: 600 },
+        { eventId: event3.id, name: 'Category 2', price: 120.00, availableQuantity: 900 },
       ],
     });
 
@@ -101,15 +130,15 @@ async function importNewEvents() {
         guests: 'Special opening act TBA',
         description: 'Legendara trupă britanică de heavy metal, Iron Maiden, se întoarce în România cu turneul "Run For Your Lives"! Pregătește-te pentru o seară epică cu Eddie și cele mai iconice piese ale formației. Up the Irons!',
         imageUrl: 'https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=800',
-        hasSeatMap: false,
+        hasSeatMap: true,
         loyaltyPoints: 250,
       },
     });
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event4.id, name: 'Standing', price: 350.00, availableQuantity: 10000 },
-        { eventId: event4.id, name: 'Golden Circle', price: 500.00, availableQuantity: 2000 },
+        { eventId: event4.id, name: 'Standing', price: 350.00, availableQuantity: 84 },
+        { eventId: event4.id, name: 'Golden Circle', price: 500.00, availableQuantity: 36 },
       ],
     });
 
@@ -134,8 +163,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event5.id, name: 'General Access - 3 Days', price: 599.00, availableQuantity: 15000 },
-        { eventId: event5.id, name: 'VIP Pass - 3 Days', price: 1299.00, availableQuantity: 2000 },
+        { eventId: event5.id, name: 'General Access - 3 Days', price: 599.00, availableQuantity: 8000 },
+        { eventId: event5.id, name: 'VIP Pass - 3 Days', price: 1299.00, availableQuantity: 750 },
       ],
     });
 
@@ -160,8 +189,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event6.id, name: 'General Admission', price: 99.00, availableQuantity: 500 },
-        { eventId: event6.id, name: 'VIP Table', price: 250.00, availableQuantity: 50 },
+        { eventId: event6.id, name: 'General Admission', price: 99.00, availableQuantity: 220 },
+        { eventId: event6.id, name: 'VIP Table', price: 250.00, availableQuantity: 30 },
       ],
     });
 
@@ -186,8 +215,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event7.id, name: 'Standard', price: 80.00, availableQuantity: 1500 },
-        { eventId: event7.id, name: 'Premium', price: 120.00, availableQuantity: 500 },
+        { eventId: event7.id, name: 'Standard', price: 80.00, availableQuantity: 1100 },
+        { eventId: event7.id, name: 'Premium', price: 120.00, availableQuantity: 350 },
       ],
     });
 
@@ -212,8 +241,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event8.id, name: 'Access General', price: 120.00, availableQuantity: 5000 },
-        { eventId: event8.id, name: 'Golden Circle', price: 250.00, availableQuantity: 1000 },
+        { eventId: event8.id, name: 'Access General', price: 120.00, availableQuantity: 2200 },
+        { eventId: event8.id, name: 'Golden Circle', price: 250.00, availableQuantity: 450 },
       ],
     });
 
@@ -238,8 +267,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event9.id, name: 'Standard', price: 90.00, availableQuantity: 800 },
-        { eventId: event9.id, name: 'Early Bird', price: 70.00, availableQuantity: 200 },
+        { eventId: event9.id, name: 'Standard', price: 90.00, availableQuantity: 350 },
+        { eventId: event9.id, name: 'Early Bird', price: 70.00, availableQuantity: 120 },
       ],
     });
 
@@ -264,8 +293,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event10.id, name: 'Adult', price: 45.00, availableQuantity: 2000 },
-        { eventId: event10.id, name: 'Child (3-12 years)', price: 25.00, availableQuantity: 1000 },
+        { eventId: event10.id, name: 'Adult', price: 45.00, availableQuantity: 1200 },
+        { eventId: event10.id, name: 'Child (3-12 years)', price: 25.00, availableQuantity: 500 },
       ],
     });
 
@@ -290,8 +319,8 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event11.id, name: 'General Access - 4 Days', price: 799.00, availableQuantity: 20000 },
-        { eventId: event11.id, name: 'VIP - 4 Days', price: 1999.00, availableQuantity: 3000 },
+        { eventId: event11.id, name: 'General Access - 4 Days', price: 799.00, availableQuantity: 12000 },
+        { eventId: event11.id, name: 'VIP - 4 Days', price: 1999.00, availableQuantity: 1200 },
       ],
     });
 
@@ -316,17 +345,35 @@ async function importNewEvents() {
 
     await prisma.ticketType.createMany({
       data: [
-        { eventId: event12.id, name: 'Standing', price: 280.00, availableQuantity: 8000 },
-        { eventId: event12.id, name: 'Seated', price: 350.00, availableQuantity: 4000 },
-        { eventId: event12.id, name: 'VIP', price: 650.00, availableQuantity: 1000 },
+        { eventId: event12.id, name: 'Standing', price: 280.00, availableQuantity: 4500 },
+        { eventId: event12.id, name: 'Seated', price: 350.00, availableQuantity: 2500 },
+        { eventId: event12.id, name: 'VIP', price: 650.00, availableQuantity: 600 },
       ],
     });
+
+    console.log('\n💺 Generare hărți de locuri pentru evenimentele cu seat map...');
+    const generatedSeats = await Promise.all([
+      createSeatMapForEvent(event1),
+      createSeatMapForEvent(event2),
+      createSeatMapForEvent(event3),
+      createSeatMapForEvent(event4),
+      createSeatMapForEvent(event5),
+      createSeatMapForEvent(event6),
+      createSeatMapForEvent(event7),
+      createSeatMapForEvent(event8),
+      createSeatMapForEvent(event9),
+      createSeatMapForEvent(event10),
+      createSeatMapForEvent(event11),
+      createSeatMapForEvent(event12),
+    ]);
+    const totalSeats = generatedSeats.reduce((total, count) => total + count, 0);
 
     console.log('\n====================================');
     console.log('✅ Import REUȘIT!');
     console.log('====================================');
     console.log('Au fost adăugate 12 evenimente noi cu date după iulie 2026');
     console.log('Fiecare eveniment are 2-3 tipuri de bilete configurate');
+    console.log(`Au fost generate ${totalSeats} locuri pentru evenimentele cu hartă`);
     console.log('====================================\n');
 
   } catch (error: any) {
@@ -346,10 +393,8 @@ async function importNewEvents() {
 importNewEvents()
   .then(() => {
     console.log('✨ Process finalizat cu succes!');
-    process.exit(0);
   })
   .catch((error) => {
     console.error('❌ Process terminat cu eroare:', error.message);
-    process.exit(1);
   });
 

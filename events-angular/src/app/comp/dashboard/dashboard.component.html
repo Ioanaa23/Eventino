@@ -2,7 +2,7 @@
   <app-sidebar></app-sidebar>
 
   <div class="dashboard-container">
-    <h1 class="dashboard-title">📊 Admin Dashboard - <span>Eventino</span></h1>
+    <h1 class="dashboard-title">📊 Admin Dashboard - <span>Evently</span></h1>
 
     
     <div *ngIf="loading" class="loading-container">
@@ -70,7 +70,7 @@
 
       
       <div class="section-container">
-        <h2 class="section-title">🔥 Cele mai populare evenimente</h2>
+        <h2 class="section-title">Cele mai populare evenimente</h2>
         <div class="popular-events-list">
           <div class="popular-event" *ngFor="let event of stats.events.popularEvents">
             <div class="event-info">
@@ -90,7 +90,7 @@
 
       
       <div class="section-container">
-        <h2 class="section-title">📁 Evenimente pe categorii</h2>
+        <h2 class="section-title">Evenimente pe categorii</h2>
         <div class="category-grid">
           <div class="category-card" *ngFor="let cat of stats.events.eventsByCategory">
             <h3>{{ cat.category }}</h3>
@@ -116,7 +116,7 @@
 
       
       <div class="section-container">
-        <h2 class="section-title">⚡ Acțiuni rapide</h2>
+        <h2 class="section-title">Acțiuni rapide</h2>
         <div class="quick-actions">
           <button class="action-btn" routerLink="/admin-panel">
             📝 Gestionează evenimente

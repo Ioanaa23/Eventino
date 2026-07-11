@@ -36,20 +36,9 @@ export class ReservationService {
       if (eventDate < now) {
         throw new Error('Cannot reserve tickets for past events. This event has already occurred.');
       }
-      const ticketType = await ticketTypeService.getTicketTypeById(
-        data.ticketTypeId
-      );
+      let ticketTypeId = data.ticketTypeId;
+      let seatSection: string | null = null;
 
-      if (!ticketType || ticketType.eventId !== data.eventId) {
-        throw new Error(
-          `Ticket type with ID ${data.ticketTypeId} not found for this event`
-        );
-      }
-      if (ticketType.availableQuantity <= 0) {
-        throw new Error(
-          `No tickets available for ${ticketType.name}`
-        );
-      }
       if (data.seatId) {
         if (!event.hasSeatMap) {
           throw new Error('This event does not have a seat map');
@@ -63,18 +52,68 @@ export class ReservationService {
           );
         }
 
-        if (seat.isReserved) {
+        const paidReservationForSeat = await this.prisma.paidReservation.findFirst({
+          where: { seatId: data.seatId },
+        });
+
+        if (seat.isReserved || paidReservationForSeat) {
           throw new Error(`Seat ${seat.label} is already reserved`);
         }
-        await seatService.reserveSeat(data.seatId);
+
+        seatSection = seat.section || 'Standard';
+        const matchingTicketType = await this.prisma.ticketType.findFirst({
+          where: {
+            eventId: data.eventId,
+            name: seatSection,
+          },
+        });
+
+        if (matchingTicketType) {
+          ticketTypeId = matchingTicketType.id;
+        } else {
+          const sectionSeatCount = await this.prisma.seat.count({
+            where: {
+              eventId: data.eventId,
+              section: seat.section,
+            },
+          });
+
+          const createdTicketType = await this.prisma.ticketType.create({
+            data: {
+              eventId: data.eventId,
+              name: seatSection,
+              price: seat.price ?? 0,
+              availableQuantity: sectionSeatCount,
+            },
+          });
+          ticketTypeId = createdTicketType.id;
+        }
       }
-      await ticketTypeService.decreaseAvailableQuantity(data.ticketTypeId, 1);
+
+      if (!ticketTypeId) {
+        throw new Error('Ticket type is required for events without seat map');
+      }
+
+      const ticketType = await ticketTypeService.getTicketTypeById(
+        ticketTypeId
+      );
+
+      if (!ticketType || ticketType.eventId !== data.eventId) {
+        throw new Error(
+          `Ticket type with ID ${ticketTypeId} not found for this event`
+        );
+      }
+      if (ticketType.availableQuantity <= 0) {
+        throw new Error(
+          `No tickets available for ${ticketType.name}`
+        );
+      }
       const reservation = await this.prisma.ticketReservation.create({
         data: {
           userId: data.userId,
           eventId: data.eventId,
           seatId: data.seatId || null,
-          ticketTypeId: data.ticketTypeId,
+          ticketTypeId,
           loyaltyPointsGranted: 0, 
         },
       });
@@ -156,13 +195,6 @@ export class ReservationService {
       if (!existing) {
         throw new Error(`Reservation with ID ${id} not found`);
       }
-      if (existing.seatId) {
-        await seatService.unreserveSeat(existing.seatId);
-      }
-      await ticketTypeService.increaseAvailableQuantity(
-        existing.ticketTypeId,
-        1
-      );
       const reservation = await this.prisma.ticketReservation.delete({
         where: { id },
       });
@@ -171,6 +203,19 @@ export class ReservationService {
       return reservation;
     } catch (error) {
       logger.error(`Error deleting reservation ${id}:`, error);
+      throw error;
+    }
+  }
+  async deleteReservationRecordOnly(id: number): Promise<TicketReservation> {
+    try {
+      const reservation = await this.prisma.ticketReservation.delete({
+        where: { id },
+      });
+
+      logger.info(`Reservation record deleted without releasing inventory: ${id}`);
+      return reservation;
+    } catch (error) {
+      logger.error(`Error deleting reservation record ${id}:`, error);
       throw error;
     }
   }
@@ -191,6 +236,7 @@ export class ReservationService {
         location: reservation.event.location,
         date: reservation.event.date.toISOString(),
         imageUrl: reservation.event.imageUrl,
+        loyaltyPoints: reservation.event.loyaltyPoints,
       } : null,
       seat: reservation.seat ? {
         id: reservation.seat.id,

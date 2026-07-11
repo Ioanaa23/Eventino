@@ -328,7 +328,7 @@ export interface CreateReservationRequest {
   userId: number;
   eventId: number;
   seatId?: number | null;
-  ticketTypeId: number;
+  ticketTypeId?: number | null;
 }
 export interface PaidReservation {
   id: number;
@@ -372,6 +372,7 @@ export interface CreatePaidReservationRequest {
   ticketTypeId: number;
   stripeSessionId?: string;
   amount: number;
+  skipInventoryUpdate?: boolean;
 }
 export interface UpdatePaidReservationRequest {
   isPaid?: boolean;

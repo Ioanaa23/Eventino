@@ -15,24 +15,25 @@ import {EditEventComponent} from "./comp/edit-event/edit-event.component";
 import {PaymentSuccessComponent} from "./comp/payment-success/payment-success.component";
 import {AdminUsersComponent} from "./comp/admin-users/admin-users.component";
 import {UserDashboardComponent} from "./comp/user-dashboard/user-dashboard.component";
+import { authGuard } from './guards/auth.guard';
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'user-dashboard', component: UserDashboardComponent }, 
-  { path: 'events-dashboard', component: UserDashboardComponent }, 
-  { path: 'dashboard', component: DashboardComponent }, 
-  { path: 'admin/dashboard', component: DashboardComponent }, 
-  { path: 'admin/users', component: AdminUsersComponent }, 
+  { path: 'user-dashboard', component: UserDashboardComponent, canActivate: [authGuard] }, 
+  { path: 'events-dashboard', component: UserDashboardComponent, canActivate: [authGuard] }, 
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] }, 
+  { path: 'admin/dashboard', component: DashboardComponent, canActivate: [authGuard] }, 
+  { path: 'admin/users', component: AdminUsersComponent, canActivate: [authGuard] }, 
   { path: 'landing-page', component: LandingPageComponent },
   { path: 'event/:id', component: EventDetailsComponent },
-  { path: 'my-reservations', component: MyTicketsComponent },
-  { path: 'events', component: EventsListComponent },
-  { path: 'loyalty', component: LoyaltyPointsComponent },
-  { path: 'wishlist', component: WishlistComponent },
-  { path: 'paid-reservations', component: PaidReservationsComponent },
-  { path: 'admin-panel', component: AdminPanelComponent },
-  { path: 'edit-event/:id', component: EditEventComponent },
-  { path: 'payment-success', component: PaymentSuccessComponent },
+  { path: 'my-reservations', component: MyTicketsComponent, canActivate: [authGuard] },
+  { path: 'events', component: EventsListComponent, canActivate: [authGuard] },
+  { path: 'loyalty', component: LoyaltyPointsComponent, canActivate: [authGuard] },
+  { path: 'wishlist', component: WishlistComponent, canActivate: [authGuard] },
+  { path: 'paid-reservations', component: PaidReservationsComponent, canActivate: [authGuard] },
+  { path: 'admin-panel', component: AdminPanelComponent, canActivate: [authGuard] },
+  { path: 'edit-event/:id', component: EditEventComponent, canActivate: [authGuard] },
+  { path: 'payment-success', component: PaymentSuccessComponent, canActivate: [authGuard] },
 
   { path: '**', redirectTo: 'landing-page' }
 ];

@@ -12,6 +12,7 @@ import { ModalService } from '../../services/modalservice';
 })
 export class AdminPanelComponent implements OnInit {
   events: Event[] = [];
+  eventSearchTerm = '';
   eventForm: FormGroup;
 
   constructor(
@@ -23,14 +24,14 @@ export class AdminPanelComponent implements OnInit {
   ) {
     this.eventForm = this.fb.group({
       title: ['', Validators.required],
-      artist: [''],
-      category: [''],
-      location: [''],
+      artist: ['', Validators.required],
+      category: ['', Validators.required],
+      location: ['', Validators.required],
       date: ['', Validators.required],
       startTime: ['', Validators.required],
       organizer: [''],
       guests: [''],
-      description: [''],
+      description: ['', Validators.required],
       imageUrl: [''],
       loyaltyPoints: [0],
       hasSeatMap: [false]
@@ -46,6 +47,18 @@ export class AdminPanelComponent implements OnInit {
       next: (res) => this.events = res,
       error: (err) => console.error('Eroare la încărcare evenimente:', err)
     });
+  }
+
+  get filteredEvents(): Event[] {
+    const searchTerm = this.eventSearchTerm.trim().toLowerCase();
+
+    if (!searchTerm) {
+      return this.events;
+    }
+
+    return this.events.filter(event =>
+      event.title.toLowerCase().includes(searchTerm)
+    );
   }
 
   deleteEvent(id: number): void {
@@ -75,26 +88,48 @@ export class AdminPanelComponent implements OnInit {
 
     const newEvent: Event = {
       ...this.eventForm.value,
+      hasSeatMap: !!this.eventForm.value.hasSeatMap,
       ticketTypes: [],
       seats: []
     };
 
     this.eventService.addEvent(newEvent).subscribe({
       next: (res) => {
+        const successMessage = newEvent.hasSeatMap
+          ? `Evenimentul "${res.title}" a fost creat cu succes.`
+          : `Evenimentul "${res.title}" a fost creat cu succes. Pentru a adăuga tipurile de bilet, intră în secțiunea Editează a evenimentului.`;
+
         this.modal.show({
           title: 'Eveniment adăugat!',
-          message: `Evenimentul "${res.title}" a fost creat cu succes.`,
+          message: successMessage,
           type: 'success'
         });
 
-        this.eventForm.reset();
+        this.eventForm.reset({
+          title: '',
+          artist: '',
+          category: '',
+          location: '',
+          date: '',
+          startTime: '',
+          organizer: '',
+          guests: '',
+          description: '',
+          imageUrl: '',
+          loyaltyPoints: 0,
+          hasSeatMap: false
+        });
         this.loadEvents();
-        this.router.navigate(['/edit-event', res.id]);
       },
       error: err => {
+        const validationErrors = err.error?.errors
+          ?.map((error: any) => error.message)
+          .join('\n');
+        const errorMessage = validationErrors || err.error?.message || 'Nu s-a putut adăuga evenimentul.';
+
         this.modal.show({
           title: 'Eroare!',
-          message: 'Nu s-a putut adăuga evenimentul.',
+          message: errorMessage,
           type: 'error'
         });
         console.error('Eroare la adăugare eveniment:', err);

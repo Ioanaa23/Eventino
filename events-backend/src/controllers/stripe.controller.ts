@@ -110,7 +110,11 @@ export const getSessionDetails = async (req: Request, res: Response): Promise<vo
             sessionId,
             metadata: session.metadata
           });
-          
+          res.status(500).json({
+            success: false,
+            message: error.message || 'Payment was received, but ticket confirmation failed',
+          });
+          return;
         }
       }
     } else {

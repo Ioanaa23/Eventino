@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { PaidReservationService, PaidReservation } from '../../services/paidreservationservice';
-import { Event } from '../../services/eventservice';
 
 @Component({
   selector: 'app-paid-reservations',
@@ -8,7 +7,6 @@ import { Event } from '../../services/eventservice';
   styleUrls: ['./paid-reservations.component.css']
 })
 export class PaidReservationsComponent implements OnInit {
-  events: Event[] = [];
   paidReservations: PaidReservation[] = [];
   userId: number = Number(localStorage.getItem('uid'));
 
@@ -21,28 +19,15 @@ export class PaidReservationsComponent implements OnInit {
     this.paidService.getMyPaidReservations().subscribe({
       next: (reservations: PaidReservation[]) => {
         this.paidReservations = reservations;
-        
-        this.events = reservations
-          .filter((r): r is PaidReservation & { event: any } => !!r.event)
-          .map(r => ({
-            id: r.event.id,
-            title: r.event.title,
-            artist: '',
-            category: '',
-            location: r.event.location,
-            date: r.event.date,
-            startTime: '',
-            organizer: '',
-            guests: '',
-            description: '',
-            imageUrl: r.event.imageUrl,
-            hasSeatMap: false,
-            loyaltyPoints: r.loyaltyPointsGranted,
-            ticketTypes: [],
-            seats: []
-          }));
       },
       error: (err: any) => console.error('Eroare la getMyPaidReservations:', err)
     });
+  }
+
+  getTicketDescription(reservation: PaidReservation): string {
+    const ticketType = reservation.ticketType?.name || 'Bilet';
+    const seatLabel = reservation.seat?.label;
+
+    return seatLabel ? `${ticketType} - Loc ${seatLabel}` : ticketType;
   }
 }

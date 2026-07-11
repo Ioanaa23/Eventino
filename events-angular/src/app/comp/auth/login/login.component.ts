@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {AuthService} from "../../../services/authservice";
 
 @Component({
@@ -18,7 +18,8 @@ export class LoginComponent {
   constructor(
     private fb: FormBuilder,
     private auth: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   submit() {
@@ -33,6 +34,12 @@ export class LoginComponent {
         if (response.success && response.data) {
           this.userId = response.data.user.id;
           localStorage.setItem('uid', String(this.userId));
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          if (returnUrl) {
+            this.router.navigateByUrl(returnUrl);
+            return;
+          }
+
           if (this.auth.isAdmin()) {
             console.log("User is ADMIN - redirecting to admin panel");
             this.router.navigate(['/admin-panel']);

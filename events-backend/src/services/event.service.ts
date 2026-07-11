@@ -8,6 +8,7 @@ import {
   EventFilterParams,
   PublicTicketType,
 } from '../types';
+import { generateSeatsForLocation } from '../utils/seatMapTemplates';
 export class EventService {
   private prisma: PrismaClient;
 
@@ -24,6 +25,29 @@ export class EventService {
     const normalizedText = this.removeDiacritics(text);
     const normalizedSearch = this.removeDiacritics(searchTerm);
     return normalizedText.includes(normalizedSearch);
+  }
+  private buildTicketTypesFromSeats(seats: Array<{ section?: string | null; price?: number | null }>) {
+    const sections = new Map<string, { price: number; availableQuantity: number }>();
+
+    seats.forEach((seat) => {
+      const name = seat.section || 'Standard';
+      const current = sections.get(name);
+
+      if (current) {
+        current.availableQuantity++;
+      } else {
+        sections.set(name, {
+          price: seat.price ?? 0,
+          availableQuantity: 1,
+        });
+      }
+    });
+
+    return Array.from(sections.entries()).map(([name, data]) => ({
+      name,
+      price: data.price,
+      availableQuantity: data.availableQuantity,
+    }));
   }
   toPublicEvent(event: Event & { ticketTypes?: any[]; _count?: any }): PublicEvent {
     const publicEvent: PublicEvent = {
@@ -60,34 +84,57 @@ export class EventService {
   async createEvent(data: CreateEventRequest): Promise<PublicEvent> {
     try {
       logger.info('Creating new event', { title: data.title, category: data.category });
+      const generatedSeats = data.hasSeatMap ? generateSeatsForLocation(data.location) : [];
+      const ticketTypes = data.hasSeatMap
+        ? this.buildTicketTypesFromSeats(generatedSeats)
+        : data.ticketTypes;
 
-      const event = await this.prisma.event.create({
-        data: {
-          title: data.title,
-          artist: data.artist,
-          category: data.category,
-          date: new Date(data.date),
-          location: data.location,
-          startTime: data.startTime,
-          organizer: data.organizer,
-          guests: data.guests || null,
-          description: data.description,
-          imageUrl: data.imageUrl || null,
-          hasSeatMap: data.hasSeatMap || false,
-          loyaltyPoints: data.loyaltyPoints || 0,
-          ticketTypes: data.ticketTypes
-            ? {
-                create: data.ticketTypes.map((tt) => ({
-                  name: tt.name,
-                  price: tt.price,
-                  availableQuantity: tt.availableQuantity,
-                })),
-              }
-            : undefined,
-        },
-        include: {
-          ticketTypes: true,
-        },
+      const event = await this.prisma.$transaction(async (tx) => {
+        const createdEvent = await tx.event.create({
+          data: {
+            title: data.title,
+            artist: data.artist,
+            category: data.category,
+            date: new Date(data.date),
+            location: data.location,
+            startTime: data.startTime,
+            organizer: data.organizer || 'Nespecificat',
+            guests: data.guests || null,
+            description: data.description,
+            imageUrl: data.imageUrl || null,
+            hasSeatMap: data.hasSeatMap || false,
+            loyaltyPoints: data.loyaltyPoints || 0,
+            ticketTypes: ticketTypes
+              ? {
+                  create: ticketTypes.map((tt) => ({
+                    name: tt.name,
+                    price: tt.price,
+                    availableQuantity: tt.availableQuantity,
+                  })),
+                }
+              : undefined,
+          },
+          include: {
+            ticketTypes: true,
+          },
+        });
+
+        if (data.hasSeatMap) {
+          await tx.seat.createMany({
+            data: generatedSeats.map((seat) => ({
+              eventId: createdEvent.id,
+              label: seat.label,
+              x: seat.x,
+              y: seat.y,
+              price: seat.price ?? null,
+              section: seat.section ?? null,
+              isReserved: false,
+            })),
+            skipDuplicates: true,
+          });
+        }
+
+        return createdEvent;
       });
 
       logger.info('Event created successfully', { eventId: event.id });
@@ -244,15 +291,62 @@ export class EventService {
       if (data.hasSeatMap !== undefined) updateData.hasSeatMap = data.hasSeatMap;
       if (data.loyaltyPoints !== undefined) updateData.loyaltyPoints = data.loyaltyPoints;
 
-      const updatedEvent = await this.prisma.event.update({
-        where: { id },
-        data: updateData,
-        include: {
-          ticketTypes: true,
-          _count: {
-            select: { seats: true },
+      const updatedEvent = await this.prisma.$transaction(async (tx) => {
+        const updated = await tx.event.update({
+          where: { id },
+          data: updateData,
+          include: {
+            ticketTypes: true,
+            _count: {
+              select: { seats: true },
+            },
           },
-        },
+        });
+
+        if (updated.hasSeatMap && updated._count.seats === 0) {
+          const seats = generateSeatsForLocation(updated.location);
+          await tx.seat.createMany({
+            data: seats.map((seat) => ({
+              eventId: updated.id,
+              label: seat.label,
+              x: seat.x,
+              y: seat.y,
+              price: seat.price ?? null,
+              section: seat.section ?? null,
+              isReserved: false,
+            })),
+            skipDuplicates: true,
+          });
+
+          const ticketTypesFromSeats = this.buildTicketTypesFromSeats(seats);
+          const existingTicketTypes = await tx.ticketType.findMany({
+            where: { eventId: updated.id },
+            select: { name: true },
+          });
+          const existingNames = new Set(existingTicketTypes.map((ticketType) => ticketType.name));
+          const missingTicketTypes = ticketTypesFromSeats.filter(
+            (ticketType) => !existingNames.has(ticketType.name)
+          );
+
+          if (missingTicketTypes.length > 0) {
+            await tx.ticketType.createMany({
+              data: missingTicketTypes.map((ticketType) => ({
+                eventId: updated.id,
+                ...ticketType,
+              })),
+            });
+          }
+        }
+
+        return tx.event.findUniqueOrThrow({
+          where: { id },
+          include: {
+            ticketTypes: true,
+            _count: {
+              select: { seats: true },
+            },
+          },
+        });
       });
 
       logger.info('Event updated successfully', { eventId: id });

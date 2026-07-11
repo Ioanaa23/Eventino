@@ -27,7 +27,6 @@
       <tbody>
       <tr *ngFor="let r of reservations; let i = index">
         <td class="event">
-          <img [src]="r.event?.imageUrl" alt="event" />
           <div class="event-info">
             <span class="title">{{ r.event?.title }}</span>
           </div>
@@ -51,7 +50,7 @@
             ✅ -{{ discounts[i] }}%
           </span>
         </td>
-        <td>{{ r.loyaltyPointsGranted }}</td>
+        <td>{{ r.event?.loyaltyPoints || r.loyaltyPointsGranted }}</td>
         <td>{{ r.createdAt | date:'dd.MM.yyyy, HH:mm' }}</td>
         <td>
           <button class="pay-btn" (click)="pay(r, i)" [disabled]="!r.ticketType || !r.event">Plătește</button>

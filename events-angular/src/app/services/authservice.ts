@@ -99,6 +99,7 @@ export class AuthService {
   }
   logout() {
     localStorage.removeItem('jwt');
+    localStorage.removeItem('uid');
     this.jwt$.next(null);
     this.currentUser$.next(null);
   }

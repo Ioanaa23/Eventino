@@ -52,7 +52,7 @@ export class PaidReservationService {
           `No tickets available for ${ticketType.name}`
         );
       }
-      if (data.seatId) {
+      if (data.seatId && !data.skipInventoryUpdate) {
         if (!event.hasSeatMap) {
           throw new Error('This event does not have a seat map');
         }
@@ -64,11 +64,15 @@ export class PaidReservationService {
             `Seat with ID ${data.seatId} not found for this event`
           );
         }
-        if (!seat.isReserved) {
-          await seatService.reserveSeat(data.seatId);
+        if (seat.isReserved) {
+          throw new Error(`Seat ${seat.label} is already reserved`);
         }
+
+        await seatService.reserveSeat(data.seatId);
       }
-      await ticketTypeService.decreaseAvailableQuantity(data.ticketTypeId, 1);
+      if (!data.skipInventoryUpdate) {
+        await ticketTypeService.decreaseAvailableQuantity(data.ticketTypeId, 1);
+      }
       const paidReservation = await this.prisma.paidReservation.create({
         data: {
           userId: data.userId,

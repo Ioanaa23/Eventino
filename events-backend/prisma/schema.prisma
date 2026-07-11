@@ -79,17 +79,16 @@ model TicketType {
   @@map("ticket_types")
 }
 
-// Seat Model - Compatibil cu H2 Database
-// În H2: LABEL (ex: "A15"), X (coordonată), Y (coordonată)
+// Seat Model 
 model Seat {
   id                 Int                  @id @default(autoincrement())
   eventId            Int
-  label              String               // "A15", "B23", etc. (compatibil H2)
-  x                  Int                  // Coordonata X pe hartă (compatibil H2)
-  y                  Int                  // Coordonata Y pe hartă (compatibil H2)
+  label              String               
+  x                  Int                  
+  y                  Int                 
   isReserved         Boolean              @default(false)
-  price              Float?               // Opțional - preț specific pentru loc
-  section            String?              // Opțional - sectiune (VIP, Standard, etc.)
+  price              Float?               
+  section            String?              
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
   
@@ -122,19 +121,17 @@ model TicketReservation {
   @@map("ticket_reservations")
 }
 
-// PaidReservation Model - Extins față de H2 pentru Stripe
-// În H2: doar ID, USER_ID, EVENT_ID
-// Nou: câmpuri suplimentare pentru tracking plăți Stripe
+// PaidReservation Model 
 model PaidReservation {
   id                    Int         @id @default(autoincrement())
-  userId                Int         // Compatibil H2
-  eventId               Int         // Compatibil H2
-  seatId                Int?        // Nou - link la loc specific
-  ticketTypeId          Int?        // Nou - tip bilet
-  stripeSessionId       String?     @unique // Nou - ID sesiune Stripe
-  amount                Float?      // Nou - suma plătită
-  loyaltyPointsGranted  Int         @default(0) // Nou - puncte acordate
-  isPaid                Boolean     @default(true) // Nou - status plată
+  userId                Int         
+  eventId               Int         
+  seatId                Int?        
+  ticketTypeId          Int?        
+  stripeSessionId       String?     @unique 
+  amount                Float?     
+  loyaltyPointsGranted  Int         @default(0) 
+  isPaid                Boolean     @default(true) 
   createdAt             DateTime    @default(now())
   updatedAt             DateTime    @updatedAt
   

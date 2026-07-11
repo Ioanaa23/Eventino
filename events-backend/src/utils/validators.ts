@@ -246,14 +246,11 @@ export const createEventSchema = Joi.object({
     }),
   organizer: Joi.string()
     .trim()
-    .min(2)
     .max(200)
-    .required()
+    .optional()
+    .allow('', null)
     .messages({
-      'string.min': 'Organizer name must be at least 2 characters long',
       'string.max': 'Organizer name must not exceed 200 characters',
-      'any.required': 'Organizer is required',
-      'string.empty': 'Organizer cannot be empty',
     }),
   guests: Joi.string()
     .trim()
@@ -719,12 +716,12 @@ export const createReservationSchema = Joi.object({
   ticketTypeId: Joi.number()
     .integer()
     .positive()
-    .required()
+    .optional()
+    .allow(null)
     .messages({
       'number.base': 'Ticket type ID must be a number',
       'number.integer': 'Ticket type ID must be an integer',
       'number.positive': 'Ticket type ID must be a positive number',
-      'any.required': 'Ticket type ID is required',
     }),
 });
 export const createPaidReservationSchema = Joi.object({

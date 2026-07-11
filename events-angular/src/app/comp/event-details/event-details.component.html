@@ -28,22 +28,31 @@
 
       <div class="desc">{{ event.description }}</div>
 
-      <div *ngIf="safeVideoUrl" class="video-section">
-        <iframe [src]="safeVideoUrl" frameborder="0" allowfullscreen></iframe>
-      </div>
+      <div *ngIf="event.hasSeatMap" class="seat-map" [ngClass]="'seat-map-' + getVenueType()">
+        <h3>{{ getSeatMapTitle() }}</h3>
+        <div class="seat-map-legend">
+          <span><i class="legend-dot available"></i>Disponibil</span>
+          <span><i class="legend-dot selected"></i>Selectat</span>
+          <span><i class="legend-dot reserved"></i>Rezervat</span>
+        </div>
 
-      <div *ngIf="event.hasSeatMap" class="seat-map">
-        <h3>Select your seat:</h3>
-        <div class="grid">
-          <div
+        <div class="venue-map" [ngClass]="'venue-' + getVenueType()">
+          <div class="palace-stage" *ngIf="getVenueType() === 'sala-palatului'">SCENA</div>
+          <div class="default-stage" *ngIf="getVenueType() === 'default'">SCENA</div>
+
+          <button
             *ngFor="let seat of event.seats"
-            class="seat"
+            type="button"
+            class="visual-seat"
+            [ngClass]="[getSeatSectionClass(seat)]"
+            [ngStyle]="getSeatPosition(seat)"
             [class.reserved]="seat.reserved"
             [class.selected]="selectedSeat?.label === seat.label"
+            [title]="seat.label + (seat.section ? ' - ' + seat.section : '')"
             (click)="toggleSeat(seat)"
           >
-            {{ seat.label }}
-          </div>
+            <span>{{ seat.label }}</span>
+          </button>
         </div>
       </div>
 
@@ -51,16 +60,18 @@
         <h3>Ticket Options</h3>
         <div
           class="ticket-card"
-          *ngFor="let t of event.ticketTypes"
-          [class.active]="selectedTicket?.name === t.name"
+          *ngFor="let t of getTicketOptions()"
+          [class.active]="!event.hasSeatMap && selectedTicket?.name === t.name"
+          [class.info-only]="event.hasSeatMap"
           (click)="selectTicket(t)"
-        >          <h4>{{ t.name }}</h4>
+        >
+          <h4>{{ t.name }}</h4>
           <p>Price: {{ t.price }} RON</p>
-          <p>Available: {{ t.quantity }}</p>
+          <p>Available: {{ t.available }}</p>
         </div>
       </div>
 
-      <div class="reserve-wrapper" *ngIf="selectedTicket && !isEventExpired">
+      <div class="reserve-wrapper" *ngIf="!isEventExpired && ((event.hasSeatMap && selectedSeat) || (!event.hasSeatMap && selectedTicket))">
         <button class="reserve-btn" (click)="reserve()">
           Confirmă rezervarea
         </button>

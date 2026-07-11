@@ -25,11 +25,16 @@ export class AuthInterceptor implements HttpInterceptor {
     }
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        if (error.status === 401) {
+        const isAuthRequest = request.url.includes('/api/auth/login') || request.url.includes('/api/auth/register');
+        if (error.status === 401 && !isAuthRequest) {
           
           console.error('401 Unauthorized - Redirecting to login');
           localStorage.removeItem('jwt');
-          this.router.navigate(['/login']);
+          localStorage.removeItem('uid');
+          this.router.navigate(['/login'], {
+            queryParams: { returnUrl: this.router.url },
+            replaceUrl: true
+          });
         }
         return throwError(() => error);
       })

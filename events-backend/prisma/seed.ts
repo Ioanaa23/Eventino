@@ -130,31 +130,31 @@ async function main() {
   
   await prisma.ticketType.createMany({
     data: [
-      { eventId: phantom.id, name: 'VIP', price: 350, availableQuantity: 50 },
-      { eventId: phantom.id, name: 'Standard', price: 150, availableQuantity: 200 },
+      { eventId: phantom.id, name: 'VIP', price: 350, availableQuantity: 45 },
+      { eventId: phantom.id, name: 'Standard', price: 150, availableQuantity: 100 },
     ],
   });
 
   
   await prisma.ticketType.createMany({
     data: [
-      { eventId: testEvent.id, name: 'General Admission', price: 100, availableQuantity: 500 },
+      { eventId: testEvent.id, name: 'General Admission', price: 100, availableQuantity: 120 },
     ],
   });
 
   
   await prisma.ticketType.createMany({
     data: [
-      { eventId: rockFestival.id, name: 'VIP', price: 550, availableQuantity: 100 },
-      { eventId: rockFestival.id, name: 'Standard', price: 200, availableQuantity: 300 },
+      { eventId: rockFestival.id, name: 'VIP', price: 550, availableQuantity: 40 },
+      { eventId: rockFestival.id, name: 'Standard', price: 200, availableQuantity: 100 },
     ],
   });
 
   
   await prisma.ticketType.createMany({
     data: [
-      { eventId: concertRock.id, name: 'VIP', price: 450, availableQuantity: 80 },
-      { eventId: concertRock.id, name: 'Standard', price: 180, availableQuantity: 250 },
+      { eventId: concertRock.id, name: 'VIP', price: 450, availableQuantity: 60 },
+      { eventId: concertRock.id, name: 'Standard', price: 180, availableQuantity: 240 },
     ],
   });
 

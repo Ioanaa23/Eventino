@@ -104,10 +104,26 @@ export class SeatService {
   }
   async getSeatsByEventId(eventId: number): Promise<Seat[]> {
     try {
-      return await this.prisma.seat.findMany({
-        where: { eventId },
-        orderBy: [{ section: 'asc' }, { label: 'asc' }],
+      const [seats, paidReservations] = await Promise.all([
+        this.prisma.seat.findMany({
+          where: { eventId },
+          orderBy: [{ section: 'asc' }, { label: 'asc' }],
+        }),
+        this.prisma.paidReservation.findMany({
+          where: { eventId, seatId: { not: null } },
+          select: { seatId: true },
+        }),
+      ]);
+
+      const reservedSeatIds = new Set<number>();
+      paidReservations.forEach((reservation) => {
+        if (reservation.seatId) reservedSeatIds.add(reservation.seatId);
       });
+
+      return seats.map((seat) => ({
+        ...seat,
+        isReserved: seat.isReserved || reservedSeatIds.has(seat.id),
+      }));
     } catch (error) {
       logger.error(`Error fetching seats for event ${eventId}:`, error);
       throw error;
@@ -115,13 +131,8 @@ export class SeatService {
   }
   async getAvailableSeatsByEventId(eventId: number): Promise<Seat[]> {
     try {
-      return await this.prisma.seat.findMany({
-        where: {
-          eventId,
-          isReserved: false,
-        },
-        orderBy: [{ section: 'asc' }, { label: 'asc' }],
-      });
+      const seats = await this.getSeatsByEventId(eventId);
+      return seats.filter((seat) => !seat.isReserved);
     } catch (error) {
       logger.error(`Error fetching available seats for event ${eventId}:`, error);
       throw error;
@@ -223,8 +234,11 @@ export class SeatService {
       if (!seat) {
         throw new Error(`Seat with ID ${id} not found`);
       }
+      const existingPaidReservation = await this.prisma.paidReservation.findFirst({
+        where: { seatId: id },
+      });
 
-      if (seat.isReserved) {
+      if (seat.isReserved || existingPaidReservation) {
         throw new Error(`Seat ${seat.label} is already reserved`);
       }
 
@@ -272,7 +286,9 @@ export class SeatService {
     try {
       const [total, reserved] = await Promise.all([
         this.prisma.seat.count({ where: { eventId } }),
-        this.prisma.seat.count({ where: { eventId, isReserved: true } }),
+        this.getSeatsByEventId(eventId).then((seats) =>
+          seats.filter((seat) => seat.isReserved).length
+        ),
       ]);
 
       return {

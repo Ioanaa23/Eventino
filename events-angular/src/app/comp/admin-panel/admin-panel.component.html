@@ -23,7 +23,7 @@
             </div>
 
             <div class="form-group">
-              <label>Categorie</label>
+              <label>Categorie *</label>
               <input formControlName="category" placeholder="Ex: Concert, Festival, Teatru" />
             </div>
 
@@ -63,7 +63,7 @@
             </div>
 
             <div class="form-group">
-              <label>Descriere</label>
+              <label>Descriere *</label>
               <textarea formControlName="description" rows="3" placeholder="Descrierea evenimentului..."></textarea>
             </div>
 
@@ -91,9 +91,17 @@
 
     
     <div class="section-card">
-      <h2 class="section-title">📋 Evenimente existente ({{ events.length }})</h2>
+      <div class="existing-events-header">
+        <h2 class="section-title">📋 Evenimente existente ({{ filteredEvents.length }} / {{ events.length }})</h2>
+        <input
+          type="search"
+          [(ngModel)]="eventSearchTerm"
+          class="event-search"
+          placeholder="Caută eveniment după nume..."
+          aria-label="Caută eveniment după nume" />
+      </div>
       
-      <div class="events-table" *ngIf="events.length > 0">
+      <div class="events-table" *ngIf="filteredEvents.length > 0">
         <div class="table-header">
           <div class="col-title">Eveniment</div>
           <div class="col-date">Dată</div>
@@ -101,7 +109,7 @@
           <div class="col-actions">Acțiuni</div>
         </div>
 
-        <div class="table-row" *ngFor="let e of events">
+        <div class="table-row" *ngFor="let e of filteredEvents">
           <div class="col-title">
             <div class="event-title">{{ e.title }}</div>
             <div class="event-artist">{{ e.artist }}</div>
@@ -117,6 +125,10 @@
 
       <div class="no-events" *ngIf="events.length === 0">
         <p>Nu există evenimente create încă.</p>
+      </div>
+
+      <div class="no-events" *ngIf="events.length > 0 && filteredEvents.length === 0">
+        <p>Nu am găsit evenimente pentru "{{ eventSearchTerm }}".</p>
       </div>
     </div>
   </div>

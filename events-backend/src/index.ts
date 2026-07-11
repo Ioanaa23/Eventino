@@ -5,6 +5,8 @@ import prisma from './config/database';
 import { closeRedis, isRedisConnected } from './config/redis';
 import fs from 'fs';
 import path from 'path';
+
+// Create necessary directories
 const createDirectories = () => {
   const dirs = [
     config.upload.dir,
@@ -35,9 +37,10 @@ const startServer = async () => {
     } else {
       logger.info('Redis is disabled - caching will not be available');
     }
-    const server = app.listen(config.port, () => {
+    const host = process.env.HOST || (config.env === 'development' ? '127.0.0.1' : '0.0.0.0');
+    const server = app.listen(config.port, host, () => {
       logger.info(`Server running on port ${config.port} in ${config.env} mode`);
-      logger.info(`API available at: http://localhost:${config.port}${config.apiPrefix}`);
+      logger.info(`API available at: http://${host}:${config.port}${config.apiPrefix}`);
     });
     const gracefulShutdown = async (signal: string) => {
       logger.info(`${signal} received, shutting down gracefully`);
